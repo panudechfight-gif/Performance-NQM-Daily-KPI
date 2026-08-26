@@ -262,10 +262,12 @@ function main(
     // ต้องการแสดงราย User มากกว่า 10 คน: ค่าว่างหรือ 0–10 จาก Flow จะใช้ค่าเริ่มต้น 30 คน
     const activeLimit = clampLimit(maxActiveUsers, 30, 11, 40);
     const idleLimit = clampLimit(maxIdleUsers, 12, 1, 20);
-    const dayLimit = clampLimit(maxDayUsers, 16, 1, 30);
+    // Day Time ราย User: แสดงครบทุกคนเสมอ ส่วน maxDayUsers ใช้เป็น "จำนวนขั้นต่ำที่ต้องคงไว้"
+    // เมื่อการ์ดใหญ่เกินลิมิตของ Teams เท่านั้น (ไม่ต้องแก้พารามิเตอร์เดิมใน Flow)
+    const dayFloor = clampLimit(maxDayUsers, 12, 1, 60);
     const usersActive = activeAll.slice(0, activeLimit);
     const usersIdle = idleAll.slice(0, idleLimit);
-    const dayUsers = daySorted.slice(0, dayLimit);
+    const dayUsers = daySorted.slice();
 
     const formulaErrorCount = countFormulaErrors(summary);
     if (formulaErrorCount > 0) {
@@ -327,7 +329,7 @@ function main(
                 x: barChartLabel(item.shortGroup, item.jobPerDayText + "/" + item.capacityText, item.pctCompleteText, 12),
                 y: item.pctComplete
             })),
-            users: usersActive.map((item) => ({
+            users: usersActive.slice(0, USER_CHART_POINTS).map((item) => ({
                 x: barChartLabel(item.user, item.jobPerDayText + "/" + item.targetText, item.pctCompleteText, 14),
                 y: item.pctComplete
             })),
@@ -340,7 +342,7 @@ function main(
         }
     };
 
-    return buildAdaptiveCardJson(data);
+    return buildAdaptiveCardJson(data, dayFloor);
 }
 
 function readTable(table: ExcelScript.Table): TableData {
@@ -721,18 +723,24 @@ function barChartLabel(label: string, valueText: string, pctText: string, maxLab
 
 /* ==================== DIRECT ADAPTIVE CARD BUILDER ==================== */
 
-function buildAdaptiveCardJson(data: CardData): string {
+function buildAdaptiveCardJson(data: CardData, dayFloor: number): string {
     const activeOriginal = data.usersActive.slice();
     const idleOriginal = data.usersIdle.slice();
     const dayOriginal = data.dayUsers.slice();
-    // ลดจำนวนแถวแบบค่อยเป็นค่อยไป เพื่อคงจำนวนราย User ให้มากที่สุดเท่าที่ Teams รับได้
+    const activeTotal = activeOriginal.length;
+    const idleTotal = idleOriginal.length;
+    const dayTotal = dayOriginal.length;
+    // ระดับการย่อการ์ด [active, idle, dayTime, ใช้รายการแบบข้อความ]
+    // ตัดรายชื่อ User ที่มีผลงานก่อน และคง Day Time ราย User ให้ครบทุกคนไว้ให้นานที่สุด
+    // ถ้ายังใหญ่เกินไป จะเปลี่ยนรายชื่อ User เป็นรายการข้อความ (ประหยัดกว่าเดิมราว 5 เท่า) ก่อนตัดคนออก
     const tiers = [
-        [30, 12, 16],
-        [26, 12, 14],
-        [22, 10, 12],
-        [18, 10, 8],
-        [15, 8, 4],
-        [12, 6, 0]
+        [activeTotal, idleTotal, dayTotal, 0],
+        [Math.min(activeTotal, 24), idleTotal, dayTotal, 0],
+        [Math.min(activeTotal, 18), Math.min(idleTotal, 12), dayTotal, 0],
+        [activeTotal, idleTotal, dayTotal, 1],
+        [Math.min(activeTotal, 24), Math.min(idleTotal, 12), dayTotal, 1],
+        [16, 8, Math.max(dayFloor, 20), 1],
+        [12, 5, dayFloor, 1]
     ];
 
     let finalJson = "";
@@ -743,18 +751,18 @@ function buildAdaptiveCardJson(data: CardData): string {
         data.counts.activeShown = data.usersActive.length;
         data.counts.idleShown = data.usersIdle.length;
         data.counts.dayUsersShown = data.dayUsers.length;
-        data.charts.users = data.usersActive.map((item) => ({
+        data.charts.users = data.usersActive.slice(0, USER_CHART_POINTS).map((item) => ({
             x: barChartLabel(item.user, item.jobPerDayText + "/" + item.targetText, item.pctCompleteText, 14),
             y: item.pctComplete
         }));
-        finalJson = JSON.stringify(buildAdaptiveCard(data));
-        if (utf8ByteLength(finalJson) <= 27000) return finalJson;
+        finalJson = JSON.stringify(buildAdaptiveCard(data, tiers[index][3] === 1));
+        if (payloadByteLength(finalJson) <= MAX_TEAMS_PAYLOAD_BYTES) return finalJson;
     }
 
     return JSON.stringify(buildCompactCard(data));
 }
 
-function buildAdaptiveCard(data: CardData): object {
+function buildAdaptiveCard(data: CardData, compactUserRows: boolean): object {
     const body: object[] = [];
     body.push({
         type: "Container",
@@ -801,7 +809,7 @@ function buildAdaptiveCard(data: CardData): object {
         appendKpi(body, data);
         appendZones(body, data);
         appendGroups(body, data);
-        appendUsers(body, data);
+        appendUsers(body, data, compactUserRows);
         appendDayTime(body, data);
     }
 
@@ -882,9 +890,9 @@ function appendZones(body: object[], data: CardData): void {
         spacing: "Small",
         columns: [
             cardColumn(38, [cardText(item.icon + " " + item.zone, { size: "Small", weight: "Bolder" })]),
-            cardColumn(20, [cardText(item.totalText, { size: "Small", horizontalAlignment: "Right" })]),
-            cardColumn(20, [cardText(item.completeText, { size: "Small", horizontalAlignment: "Right", color: "Good" })]),
-            cardColumn(22, [cardText(item.pctCompleteText, { size: "Small", horizontalAlignment: "Right", color: item.color, weight: "Bolder" })])
+            cardColumn(20, [cardValue(item.totalText, { size: "Small", horizontalAlignment: "Right" })]),
+            cardColumn(20, [cardValue(item.completeText, { size: "Small", horizontalAlignment: "Right", color: "Good" })]),
+            cardColumn(22, [cardValue(item.pctCompleteText, { size: "Small", horizontalAlignment: "Right", color: item.color, weight: "Bolder" })])
         ]
     }));
     body.push({ type: "Container", items: rows });
@@ -912,14 +920,14 @@ function appendGroups(body: object[], data: CardData): void {
                 cardText(item.icon + " " + item.group, { size: "Small", weight: "Bolder" }),
                 cardText(item.teamsText + " ทีม • Complete " + item.completeText, { size: "Small", isSubtle: true, spacing: "None" })
             ]),
-            cardColumn(28, [cardText(item.jobPerDayText + " / " + item.capacityText, { size: "Small", weight: "Bolder", horizontalAlignment: "Right" })]),
-            cardColumn(26, [cardText(item.pctCompleteText, { size: "Small", weight: "Bolder", color: item.color, horizontalAlignment: "Right" })])
+            cardColumn(28, [cardValue(item.jobPerDayText + " / " + item.capacityText, { size: "Small", weight: "Bolder", horizontalAlignment: "Right" })]),
+            cardColumn(26, [cardValue(item.pctCompleteText, { size: "Small", weight: "Bolder", color: item.color, horizontalAlignment: "Right" })])
         ]
     }));
     body.push({ type: "Container", items: rows });
 }
 
-function appendUsers(body: object[], data: CardData): void {
+function appendUsers(body: object[], data: CardData, compactUserRows: boolean): void {
     const rows: object[] = [
         cardText("👤 ③ ราย User — Completed job/day เทียบ target ของกลุ่ม", { weight: "Bolder", color: "Accent", separator: true, spacing: "Medium" }),
         cardText("🟢 ≥ " + data.meta.slaTarget + "% • 🟡 50–79% • 🔴 < 50%", { size: "Small", isSubtle: true }),
@@ -934,7 +942,11 @@ function appendUsers(body: object[], data: CardData): void {
             fallback: cardText("ดูผลงานราย User ด้านล่าง", { size: "Small", isSubtle: true })
         }
     ];
-    data.usersActive.forEach((item) => rows.push({
+    if (compactUserRows) {
+        const activeLines = data.usersActive.map((item) => item.icon + " " + item.user + " (" + item.group + ") — " + item.jobPerDayText + "/" + item.targetText + " = " + item.pctCompleteText + " • ✓" + item.completeText + " ⧗" + item.inProgressText);
+        if (activeLines.length > 0) rows.push(cardText(activeLines.join("\n\n"), { size: "Small", separator: true, spacing: "Small" }));
+    }
+    if (!compactUserRows) data.usersActive.forEach((item) => rows.push({
         type: "ColumnSet",
         separator: true,
         spacing: "Small",
@@ -943,12 +955,13 @@ function appendUsers(body: object[], data: CardData): void {
                 cardText(item.icon + " " + item.user, { size: "Small", weight: "Bolder" }),
                 cardText("(" + item.group + ") ✓" + item.completeText + " ⧗" + item.inProgressText + " • Working " + item.ytdText + " วัน", { size: "Small", isSubtle: true, spacing: "None" })
             ]),
-            cardColumn(27, [cardText(item.jobPerDayText + " / " + item.targetText, { size: "Small", weight: "Bolder", horizontalAlignment: "Right" })]),
-            cardColumn(25, [cardText(item.pctCompleteText, { size: "Small", weight: "Bolder", color: item.color, horizontalAlignment: "Right" })])
+            cardColumn(27, [cardValue(item.jobPerDayText + " / " + item.targetText, { size: "Small", weight: "Bolder", horizontalAlignment: "Right" })]),
+            cardColumn(25, [cardValue(item.pctCompleteText, { size: "Small", weight: "Bolder", color: item.color, horizontalAlignment: "Right" })])
         ]
     }));
     const idleItems: object[] = [cardText("⚪ ยังไม่มีผลงาน " + data.counts.usersIdle + " คน (แสดง " + data.counts.idleShown + ")", { size: "Small", weight: "Bolder", color: "Attention" })];
-    data.usersIdle.forEach((item) => idleItems.push(cardText("• " + item.user + " (" + item.group + ") — target " + item.targetText + "/วัน", { size: "Small", color: "Attention", spacing: "None" })));
+    const idleLines = data.usersIdle.map((item) => "• " + item.user + " (" + item.group + ") — target " + item.targetText + "/วัน");
+    if (idleLines.length > 0) idleItems.push(cardText(idleLines.join("\n\n"), { size: "Small", color: "Attention", spacing: "None" }));
     rows.push({ type: "Container", id: "idleUsers", isVisible: true, separator: true, items: idleItems });
     body.push({ type: "Container", items: rows });
 }
@@ -993,13 +1006,14 @@ function appendDayTime(body: object[], data: CardData): void {
         spacing: "Small",
         columns: [
             cardColumn(34, [cardText((item.group === "M" ? "🅼 " : "🅻 ") + item.title, { size: "Small", weight: "Bolder" })]),
-            cardColumn(22, [cardText("R " + item.remainingText, { size: "Small", color: "Accent", horizontalAlignment: "Right" })]),
-            cardColumn(22, [cardText("Off " + item.dayOffText, { size: "Small", color: "Warning", horizontalAlignment: "Right" })]),
-            cardColumn(22, [cardText("Work " + item.workingText, { size: "Small", color: "Good", weight: "Bolder", horizontalAlignment: "Right" })])
+            cardColumn(22, [cardValue("R " + item.remainingText, { size: "Small", color: "Accent", horizontalAlignment: "Right" })]),
+            cardColumn(22, [cardValue("Off " + item.dayOffText, { size: "Small", color: "Warning", horizontalAlignment: "Right" })]),
+            cardColumn(22, [cardValue("Work " + item.workingText, { size: "Small", color: "Good", weight: "Bolder", horizontalAlignment: "Right" })])
         ]
     }));
-    const dayItems: object[] = [cardText("ราย User — R / Off / Working (แสดง " + data.counts.dayUsersShown + "/" + data.counts.dayUsersTotal + ")", { size: "Small", weight: "Bolder" })];
-    data.dayUsers.forEach((item) => dayItems.push(cardText(item.icon + " " + item.user + " (" + item.group + ") — " + item.remainingText + " / " + item.dayOffText + " / " + item.workingText, { size: "Small", color: item.color, spacing: "None" })));
+    const dayItems: object[] = [cardText("👥 ราย User — R / Off / Working (แสดง " + data.counts.dayUsersShown + "/" + data.counts.dayUsersTotal + " คน)", { size: "Small", weight: "Bolder" })];
+    const dayLines = data.dayUsers.map((item) => item.icon + " " + item.user + " (" + item.group + ") — " + item.remainingText + " / " + item.dayOffText + " / " + item.workingText);
+    if (dayLines.length > 0) dayItems.push(cardText(dayLines.join("\n\n"), { size: "Small", spacing: "None" }));
     rows.push({ type: "Container", id: "dayUsers", isVisible: false, separator: true, items: dayItems });
     body.push({ type: "Container", items: rows });
 }
@@ -1028,6 +1042,10 @@ function cardText(text: string, options: object): object {
     return Object.assign({ type: "TextBlock", text, wrap: true }, options);
 }
 
+function cardValue(text: string, options: object): object {
+    return Object.assign({ type: "TextBlock", text }, options);
+}
+
 function cardColumn(width: string | number, items: object[]): object {
     return { type: "Column", width, items };
 }
@@ -1035,8 +1053,27 @@ function cardColumn(width: string | number, items: object[]): object {
 function metricColumn(label: string, value: string, color: string): object {
     return cardColumn("stretch", [
         cardText(label, { size: "Small", isSubtle: true, spacing: "None" }),
-        cardText(value, { size: "Large", weight: "Bolder", color, spacing: "None" })
+        cardValue(value, { size: "Large", weight: "Bolder", color, spacing: "None" })
     ]);
+}
+
+/**
+* Teams รับ Adaptive Card ได้ประมาณ 28 KB ต่อข้อความ
+* Power Automate ส่งการ์ดเป็น JSON string ซ้อนอีกชั้น ทำให้ทุก " และ \\ ถูก escape เพิ่ม 1 byte
+* จึงต้องคิดขนาดหลัง escape และเผื่อ envelope ของ connector ไว้ด้วย มิฉะนั้นจะเจอ RequestEntityTooLarge
+*/
+const MAX_TEAMS_PAYLOAD_BYTES = 26500;
+
+/** กราฟ Top User แสดงสูงสุดกี่แท่ง (รายชื่อด้านล่างยังแสดงครบตามจำนวนที่ตั้งไว้) */
+const USER_CHART_POINTS = 10;
+
+function payloadByteLength(value: string): number {
+    let escaped = 0;
+    for (let index = 0; index < value.length; index += 1) {
+        const char = value.charAt(index);
+        if (char === "\"" || char === "\\") escaped += 1;
+    }
+    return utf8ByteLength(value) + escaped;
 }
 
 function utf8ByteLength(value: string): number {

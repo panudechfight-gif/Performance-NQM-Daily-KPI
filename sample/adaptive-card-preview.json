@@ -84,7 +84,6 @@
                 {
                   "type": "TextBlock",
                   "text": "5,200",
-                  "wrap": true,
                   "size": "Large",
                   "weight": "Bolder",
                   "color": "Default",
@@ -107,7 +106,6 @@
                 {
                   "type": "TextBlock",
                   "text": "3,900",
-                  "wrap": true,
                   "size": "Large",
                   "weight": "Bolder",
                   "color": "Good",
@@ -130,7 +128,6 @@
                 {
                   "type": "TextBlock",
                   "text": "900",
-                  "wrap": true,
                   "size": "Large",
                   "weight": "Bolder",
                   "color": "Warning",
@@ -153,7 +150,6 @@
                 {
                   "type": "TextBlock",
                   "text": "348",
-                  "wrap": true,
                   "size": "Large",
                   "weight": "Bolder",
                   "color": "Accent",
@@ -176,7 +172,6 @@
                 {
                   "type": "TextBlock",
                   "text": "75%",
-                  "wrap": true,
                   "size": "Large",
                   "weight": "Bolder",
                   "color": "Accent",
@@ -208,7 +203,6 @@
                     {
                       "type": "TextBlock",
                       "text": "5,200",
-                      "wrap": true,
                       "size": "Large",
                       "weight": "Bolder",
                       "color": "Default",
@@ -231,7 +225,6 @@
                     {
                       "type": "TextBlock",
                       "text": "3,900",
-                      "wrap": true,
                       "size": "Large",
                       "weight": "Bolder",
                       "color": "Good",
@@ -259,7 +252,6 @@
                     {
                       "type": "TextBlock",
                       "text": "900",
-                      "wrap": true,
                       "size": "Large",
                       "weight": "Bolder",
                       "color": "Warning",
@@ -282,7 +274,6 @@
                     {
                       "type": "TextBlock",
                       "text": "348",
-                      "wrap": true,
                       "size": "Large",
                       "weight": "Bolder",
                       "color": "Accent",
@@ -310,7 +301,6 @@
                     {
                       "type": "TextBlock",
                       "text": "75%",
-                      "wrap": true,
                       "size": "Large",
                       "weight": "Bolder",
                       "color": "Accent",
@@ -333,7 +323,6 @@
                     {
                       "type": "TextBlock",
                       "text": "13",
-                      "wrap": true,
                       "size": "Large",
                       "weight": "Bolder",
                       "color": "Default",
@@ -497,7 +486,6 @@
                 {
                   "type": "TextBlock",
                   "text": "1,200",
-                  "wrap": true,
                   "size": "Small",
                   "horizontalAlignment": "Right"
                 }
@@ -510,7 +498,6 @@
                 {
                   "type": "TextBlock",
                   "text": "900",
-                  "wrap": true,
                   "size": "Small",
                   "horizontalAlignment": "Right",
                   "color": "Good"
@@ -524,7 +511,6 @@
                 {
                   "type": "TextBlock",
                   "text": "75%",
-                  "wrap": true,
                   "size": "Small",
                   "horizontalAlignment": "Right",
                   "color": "Good",
@@ -558,7 +544,6 @@
                 {
                   "type": "TextBlock",
                   "text": "900",
-                  "wrap": true,
                   "size": "Small",
                   "horizontalAlignment": "Right"
                 }
@@ -571,7 +556,6 @@
                 {
                   "type": "TextBlock",
                   "text": "700",
-                  "wrap": true,
                   "size": "Small",
                   "horizontalAlignment": "Right",
                   "color": "Good"
@@ -585,7 +569,6 @@
                 {
                   "type": "TextBlock",
                   "text": "77.8%",
-                  "wrap": true,
                   "size": "Small",
                   "horizontalAlignment": "Right",
                   "color": "Good",
@@ -619,7 +602,6 @@
                 {
                   "type": "TextBlock",
                   "text": "1,500",
-                  "wrap": true,
                   "size": "Small",
                   "horizontalAlignment": "Right"
                 }
@@ -632,7 +614,6 @@
                 {
                   "type": "TextBlock",
                   "text": "1,100",
-                  "wrap": true,
                   "size": "Small",
                   "horizontalAlignment": "Right",
                   "color": "Good"
@@ -646,7 +627,6 @@
                 {
                   "type": "TextBlock",
                   "text": "73.3%",
-                  "wrap": true,
                   "size": "Small",
                   "horizontalAlignment": "Right",
                   "color": "Good",
@@ -680,7 +660,6 @@
                 {
                   "type": "TextBlock",
                   "text": "1,600",
-                  "wrap": true,
                   "size": "Small",
                   "horizontalAlignment": "Right"
                 }
@@ -693,7 +672,6 @@
                 {
                   "type": "TextBlock",
                   "text": "1,200",
-                  "wrap": true,
                   "size": "Small",
                   "horizontalAlignment": "Right",
                   "color": "Good"
@@ -707,7 +685,6 @@
                 {
                   "type": "TextBlock",
                   "text": "75%",
-                  "wrap": true,
                   "size": "Small",
                   "horizontalAlignment": "Right",
                   "color": "Good",
@@ -788,7 +765,6 @@
                 {
                   "type": "TextBlock",
                   "text": "27.5 / 32",
-                  "wrap": true,
                   "size": "Small",
                   "weight": "Bolder",
                   "horizontalAlignment": "Right"
@@ -802,7 +778,6 @@
                 {
                   "type": "TextBlock",
                   "text": "86%",
-                  "wrap": true,
                   "size": "Small",
                   "weight": "Bolder",
                   "color": "Good",
@@ -845,7 +820,6 @@
                 {
                   "type": "TextBlock",
                   "text": "7.2 / 10",
-                  "wrap": true,
                   "size": "Small",
                   "weight": "Bolder",
                   "horizontalAlignment": "Right"
@@ -859,7 +833,6 @@
                 {
                   "type": "TextBlock",
                   "text": "72%",
-                  "wrap": true,
                   "size": "Small",
                   "weight": "Bolder",
                   "color": "Warning",
@@ -906,43 +879,43 @@
           "targetWidth": "atLeast:standard",
           "data": [
             {
-              "x": "User 1 • 0/4 (0%)",
+              "x": "สมชาย 1 • 0/4 (0%)",
               "y": 0
             },
             {
-              "x": "User 10 • 0/2 (0%)",
+              "x": "สมชาย 10 • 0/2 (0%)",
               "y": 0
             },
             {
-              "x": "User 2 • 0/2 (0%)",
+              "x": "สมชาย 2 • 0/2 (0%)",
               "y": 0
             },
             {
-              "x": "User 3 • 0/4 (0%)",
+              "x": "สมชาย 3 • 0/4 (0%)",
               "y": 0
             },
             {
-              "x": "User 4 • 0/2 (0%)",
+              "x": "สมชาย 4 • 0/2 (0%)",
               "y": 0
             },
             {
-              "x": "User 5 • 0/4 (0%)",
+              "x": "สมชาย 5 • 0/4 (0%)",
               "y": 0
             },
             {
-              "x": "User 6 • 0/2 (0%)",
+              "x": "สมชาย 6 • 0/2 (0%)",
               "y": 0
             },
             {
-              "x": "User 7 • 0/4 (0%)",
+              "x": "สมชาย 7 • 0/4 (0%)",
               "y": 0
             },
             {
-              "x": "User 8 • 0/2 (0%)",
+              "x": "สมชาย 8 • 0/2 (0%)",
               "y": 0
             },
             {
-              "x": "User 9 • 0/4 (0%)",
+              "x": "สมชาย 9 • 0/4 (0%)",
               "y": 0
             }
           ],
@@ -965,7 +938,7 @@
               "items": [
                 {
                   "type": "TextBlock",
-                  "text": "🔴 User 1",
+                  "text": "🔴 สมชาย 1",
                   "wrap": true,
                   "size": "Small",
                   "weight": "Bolder"
@@ -987,7 +960,6 @@
                 {
                   "type": "TextBlock",
                   "text": "0 / 4",
-                  "wrap": true,
                   "size": "Small",
                   "weight": "Bolder",
                   "horizontalAlignment": "Right"
@@ -1001,7 +973,6 @@
                 {
                   "type": "TextBlock",
                   "text": "0%",
-                  "wrap": true,
                   "size": "Small",
                   "weight": "Bolder",
                   "color": "Attention",
@@ -1022,7 +993,7 @@
               "items": [
                 {
                   "type": "TextBlock",
-                  "text": "🔴 User 10",
+                  "text": "🔴 สมชาย 10",
                   "wrap": true,
                   "size": "Small",
                   "weight": "Bolder"
@@ -1044,7 +1015,6 @@
                 {
                   "type": "TextBlock",
                   "text": "0 / 2",
-                  "wrap": true,
                   "size": "Small",
                   "weight": "Bolder",
                   "horizontalAlignment": "Right"
@@ -1058,7 +1028,6 @@
                 {
                   "type": "TextBlock",
                   "text": "0%",
-                  "wrap": true,
                   "size": "Small",
                   "weight": "Bolder",
                   "color": "Attention",
@@ -1079,7 +1048,7 @@
               "items": [
                 {
                   "type": "TextBlock",
-                  "text": "🔴 User 2",
+                  "text": "🔴 สมชาย 2",
                   "wrap": true,
                   "size": "Small",
                   "weight": "Bolder"
@@ -1101,7 +1070,6 @@
                 {
                   "type": "TextBlock",
                   "text": "0 / 2",
-                  "wrap": true,
                   "size": "Small",
                   "weight": "Bolder",
                   "horizontalAlignment": "Right"
@@ -1115,7 +1083,6 @@
                 {
                   "type": "TextBlock",
                   "text": "0%",
-                  "wrap": true,
                   "size": "Small",
                   "weight": "Bolder",
                   "color": "Attention",
@@ -1136,7 +1103,7 @@
               "items": [
                 {
                   "type": "TextBlock",
-                  "text": "🔴 User 3",
+                  "text": "🔴 สมชาย 3",
                   "wrap": true,
                   "size": "Small",
                   "weight": "Bolder"
@@ -1158,7 +1125,6 @@
                 {
                   "type": "TextBlock",
                   "text": "0 / 4",
-                  "wrap": true,
                   "size": "Small",
                   "weight": "Bolder",
                   "horizontalAlignment": "Right"
@@ -1172,7 +1138,6 @@
                 {
                   "type": "TextBlock",
                   "text": "0%",
-                  "wrap": true,
                   "size": "Small",
                   "weight": "Bolder",
                   "color": "Attention",
@@ -1193,7 +1158,7 @@
               "items": [
                 {
                   "type": "TextBlock",
-                  "text": "🔴 User 4",
+                  "text": "🔴 สมชาย 4",
                   "wrap": true,
                   "size": "Small",
                   "weight": "Bolder"
@@ -1215,7 +1180,6 @@
                 {
                   "type": "TextBlock",
                   "text": "0 / 2",
-                  "wrap": true,
                   "size": "Small",
                   "weight": "Bolder",
                   "horizontalAlignment": "Right"
@@ -1229,7 +1193,6 @@
                 {
                   "type": "TextBlock",
                   "text": "0%",
-                  "wrap": true,
                   "size": "Small",
                   "weight": "Bolder",
                   "color": "Attention",
@@ -1250,7 +1213,7 @@
               "items": [
                 {
                   "type": "TextBlock",
-                  "text": "🔴 User 5",
+                  "text": "🔴 สมชาย 5",
                   "wrap": true,
                   "size": "Small",
                   "weight": "Bolder"
@@ -1272,7 +1235,6 @@
                 {
                   "type": "TextBlock",
                   "text": "0 / 4",
-                  "wrap": true,
                   "size": "Small",
                   "weight": "Bolder",
                   "horizontalAlignment": "Right"
@@ -1286,7 +1248,6 @@
                 {
                   "type": "TextBlock",
                   "text": "0%",
-                  "wrap": true,
                   "size": "Small",
                   "weight": "Bolder",
                   "color": "Attention",
@@ -1307,7 +1268,7 @@
               "items": [
                 {
                   "type": "TextBlock",
-                  "text": "🔴 User 6",
+                  "text": "🔴 สมชาย 6",
                   "wrap": true,
                   "size": "Small",
                   "weight": "Bolder"
@@ -1329,7 +1290,6 @@
                 {
                   "type": "TextBlock",
                   "text": "0 / 2",
-                  "wrap": true,
                   "size": "Small",
                   "weight": "Bolder",
                   "horizontalAlignment": "Right"
@@ -1343,7 +1303,6 @@
                 {
                   "type": "TextBlock",
                   "text": "0%",
-                  "wrap": true,
                   "size": "Small",
                   "weight": "Bolder",
                   "color": "Attention",
@@ -1364,7 +1323,7 @@
               "items": [
                 {
                   "type": "TextBlock",
-                  "text": "🔴 User 7",
+                  "text": "🔴 สมชาย 7",
                   "wrap": true,
                   "size": "Small",
                   "weight": "Bolder"
@@ -1386,7 +1345,6 @@
                 {
                   "type": "TextBlock",
                   "text": "0 / 4",
-                  "wrap": true,
                   "size": "Small",
                   "weight": "Bolder",
                   "horizontalAlignment": "Right"
@@ -1400,7 +1358,6 @@
                 {
                   "type": "TextBlock",
                   "text": "0%",
-                  "wrap": true,
                   "size": "Small",
                   "weight": "Bolder",
                   "color": "Attention",
@@ -1421,7 +1378,7 @@
               "items": [
                 {
                   "type": "TextBlock",
-                  "text": "🔴 User 8",
+                  "text": "🔴 สมชาย 8",
                   "wrap": true,
                   "size": "Small",
                   "weight": "Bolder"
@@ -1443,7 +1400,6 @@
                 {
                   "type": "TextBlock",
                   "text": "0 / 2",
-                  "wrap": true,
                   "size": "Small",
                   "weight": "Bolder",
                   "horizontalAlignment": "Right"
@@ -1457,7 +1413,6 @@
                 {
                   "type": "TextBlock",
                   "text": "0%",
-                  "wrap": true,
                   "size": "Small",
                   "weight": "Bolder",
                   "color": "Attention",
@@ -1478,7 +1433,7 @@
               "items": [
                 {
                   "type": "TextBlock",
-                  "text": "🔴 User 9",
+                  "text": "🔴 สมชาย 9",
                   "wrap": true,
                   "size": "Small",
                   "weight": "Bolder"
@@ -1500,7 +1455,6 @@
                 {
                   "type": "TextBlock",
                   "text": "0 / 4",
-                  "wrap": true,
                   "size": "Small",
                   "weight": "Bolder",
                   "horizontalAlignment": "Right"
@@ -1514,7 +1468,6 @@
                 {
                   "type": "TextBlock",
                   "text": "0%",
-                  "wrap": true,
                   "size": "Small",
                   "weight": "Bolder",
                   "color": "Attention",
@@ -1540,7 +1493,7 @@
             },
             {
               "type": "TextBlock",
-              "text": "• User 11 (M) — target 4/วัน",
+              "text": "• สมชาย 11 (M) — target 4/วัน",
               "wrap": true,
               "size": "Small",
               "color": "Attention",
@@ -1641,7 +1594,6 @@
                 {
                   "type": "TextBlock",
                   "text": "R 60",
-                  "wrap": true,
                   "size": "Small",
                   "color": "Accent",
                   "horizontalAlignment": "Right"
@@ -1655,7 +1607,6 @@
                 {
                   "type": "TextBlock",
                   "text": "Off 24",
-                  "wrap": true,
                   "size": "Small",
                   "color": "Warning",
                   "horizontalAlignment": "Right"
@@ -1669,7 +1620,6 @@
                 {
                   "type": "TextBlock",
                   "text": "Work 96",
-                  "wrap": true,
                   "size": "Small",
                   "color": "Good",
                   "weight": "Bolder",
@@ -1704,7 +1654,6 @@
                 {
                   "type": "TextBlock",
                   "text": "R 40",
-                  "wrap": true,
                   "size": "Small",
                   "color": "Accent",
                   "horizontalAlignment": "Right"
@@ -1718,7 +1667,6 @@
                 {
                   "type": "TextBlock",
                   "text": "Off 16",
-                  "wrap": true,
                   "size": "Small",
                   "color": "Warning",
                   "horizontalAlignment": "Right"
@@ -1732,7 +1680,6 @@
                 {
                   "type": "TextBlock",
                   "text": "Work 64",
-                  "wrap": true,
                   "size": "Small",
                   "color": "Good",
                   "weight": "Bolder",
@@ -1750,97 +1697,16 @@
           "items": [
             {
               "type": "TextBlock",
-              "text": "ราย User — R / Off / Working (แสดง 11/11)",
+              "text": "👥 ราย User — R / Off / Working (แสดง 11/11 คน)",
               "wrap": true,
               "size": "Small",
               "weight": "Bolder"
             },
             {
               "type": "TextBlock",
-              "text": "🟢 User 10 (L) — 10 / 4 / 20",
+              "text": "🟢 สมชาย 10 (L) — 10 / 4 / 20\n\n🟢 สมชาย 5 (M) — 10 / 4 / 20\n\n🟢 สมชาย 4 (L) — 10 / 4 / 19\n\n🟢 สมชาย 9 (M) — 10 / 4 / 19\n\n🟢 สมชาย 3 (M) — 10 / 4 / 18\n\n🟢 สมชาย 8 (L) — 10 / 4 / 18\n\n🟢 สมชาย 2 (L) — 10 / 4 / 17\n\n🟢 สมชาย 7 (M) — 10 / 4 / 17\n\n🟢 สมชาย 1 (M) — 10 / 4 / 16\n\n🟢 สมชาย 11 (M) — 10 / 4 / 16\n\n🟢 สมชาย 6 (L) — 10 / 4 / 16",
               "wrap": true,
               "size": "Small",
-              "color": "Good",
-              "spacing": "None"
-            },
-            {
-              "type": "TextBlock",
-              "text": "🟢 User 5 (M) — 10 / 4 / 20",
-              "wrap": true,
-              "size": "Small",
-              "color": "Good",
-              "spacing": "None"
-            },
-            {
-              "type": "TextBlock",
-              "text": "🟢 User 4 (L) — 10 / 4 / 19",
-              "wrap": true,
-              "size": "Small",
-              "color": "Good",
-              "spacing": "None"
-            },
-            {
-              "type": "TextBlock",
-              "text": "🟢 User 9 (M) — 10 / 4 / 19",
-              "wrap": true,
-              "size": "Small",
-              "color": "Good",
-              "spacing": "None"
-            },
-            {
-              "type": "TextBlock",
-              "text": "🟢 User 3 (M) — 10 / 4 / 18",
-              "wrap": true,
-              "size": "Small",
-              "color": "Good",
-              "spacing": "None"
-            },
-            {
-              "type": "TextBlock",
-              "text": "🟢 User 8 (L) — 10 / 4 / 18",
-              "wrap": true,
-              "size": "Small",
-              "color": "Good",
-              "spacing": "None"
-            },
-            {
-              "type": "TextBlock",
-              "text": "🟢 User 2 (L) — 10 / 4 / 17",
-              "wrap": true,
-              "size": "Small",
-              "color": "Good",
-              "spacing": "None"
-            },
-            {
-              "type": "TextBlock",
-              "text": "🟢 User 7 (M) — 10 / 4 / 17",
-              "wrap": true,
-              "size": "Small",
-              "color": "Good",
-              "spacing": "None"
-            },
-            {
-              "type": "TextBlock",
-              "text": "🟢 User 1 (M) — 10 / 4 / 16",
-              "wrap": true,
-              "size": "Small",
-              "color": "Good",
-              "spacing": "None"
-            },
-            {
-              "type": "TextBlock",
-              "text": "🟢 User 11 (M) — 10 / 4 / 16",
-              "wrap": true,
-              "size": "Small",
-              "color": "Good",
-              "spacing": "None"
-            },
-            {
-              "type": "TextBlock",
-              "text": "🟢 User 6 (L) — 10 / 4 / 16",
-              "wrap": true,
-              "size": "Small",
-              "color": "Good",
               "spacing": "None"
             }
           ]
