@@ -1,0 +1,1054 @@
+/**
+* Office Script: Build_PA_AdaptiveCard_Direct
+* ใช้กับ Excel Online > Automate > New Script แล้วเรียกจาก Power Automate ด้วย Run script.
+*
+* แหล่งข้อมูล: ชีต PA_Summary และตาราง
+*   tbl_KPI, tbl_Zone, tbl_Group, tbl_GroupUser11,
+*   tbl_TeamDayUser, tbl_TeamDayGroup
+*
+* สคริปต์สร้าง Adaptive Card JSON สำเร็จรูปและคืนเป็น string ให้ Power Automate โดยตรง.
+* Flow ใช้เพียง Recurrence → Run_script → Post Adaptive Card.
+*/
+
+type CellValue = string | number | boolean;
+
+interface TableData {
+    name: string;
+    headers: string[];
+    values: CellValue[][];
+    texts: string[][];
+    dataStartRow: number;
+}
+
+interface MetaData {
+    title: string;
+    dataSet: string;
+    reportDate: string;
+    runAt: string;
+    windowDays: number;
+    slaTarget: number;
+    zoneTargetPct: number;
+    targetM: number;
+    targetL: number;
+    sourceLabel: string;
+    dashboardUrl: string;
+    sourceUrl: string;
+}
+
+interface KpiData {
+    totalJob: number;
+    totalJobText: string;
+    completeJob: number;
+    completeJobText: string;
+    inProgress: number;
+    inProgressText: string;
+    pctComplete: number;
+    pctCompleteText: string;
+    newEntry14d: number;
+    newEntry14dText: string;
+}
+
+interface ZoneData {
+    zone: string;
+    total: number;
+    totalText: string;
+    complete: number;
+    completeText: string;
+    inProgress: number;
+    inProgressText: string;
+    pctComplete: number;
+    pctCompleteText: string;
+    icon: string;
+    color: string;
+}
+
+interface GroupData {
+    group: string;
+    shortGroup: string;
+    teams: number;
+    teamsText: string;
+    capacityPerDay: number;
+    capacityText: string;
+    complete: number;
+    completeText: string;
+    jobPerDay: number;
+    jobPerDayText: string;
+    pctComplete: number;
+    pctCompleteText: string;
+    sla: string;
+    icon: string;
+    color: string;
+}
+
+interface UserData {
+    user: string;
+    team: string;
+    group: string;
+    targetPerDay: number;
+    targetText: string;
+    complete: number;
+    completeText: string;
+    inProgress: number;
+    inProgressText: string;
+    jobPerDay: number;
+    jobPerDayText: string;
+    pctComplete: number;
+    pctCompleteText: string;
+    sla: string;
+    icon: string;
+    color: string;
+    ytd: number;
+    ytdText: string;
+}
+
+interface DayUserData {
+    user: string;
+    team: string;
+    group: string;
+    remainingDay: number;
+    remainingText: string;
+    dayOff: number;
+    dayOffText: string;
+    workingDay: number;
+    workingText: string;
+    icon: string;
+    color: string;
+}
+
+interface DayGroupData {
+    group: string;
+    title: string;
+    remainingDay: number;
+    remainingText: string;
+    dayOff: number;
+    dayOffText: string;
+    workingDay: number;
+    workingText: string;
+}
+
+interface DonutPoint {
+    legend: string;
+    value: number;
+    color: string;
+}
+
+interface XYPoint {
+    x: string;
+    y: number;
+}
+
+interface DayChartPoint {
+    title: string;
+    remainingDay: number;
+    dayOff: number;
+    workingDay: number;
+}
+
+interface ChartData {
+    overview: DonutPoint[];
+    zones: XYPoint[];
+    groups: XYPoint[];
+    users: XYPoint[];
+    dayTime: DayChartPoint[];
+}
+
+interface CountData {
+    rowsTotal: number;
+    usersActive: number;
+    usersIdle: number;
+    zonesTotal: number;
+    teamsTotal: number;
+    dayUsersTotal: number;
+    activeShown: number;
+    idleShown: number;
+    dayUsersShown: number;
+}
+
+interface QualityData {
+    level: string;
+    title: string;
+    message: string;
+    formulaErrorCount: number;
+    warnings: string[];
+}
+
+interface CardData {
+    showContent: boolean;
+    showEmptyState: boolean;
+    showWarning: boolean;
+    meta: MetaData;
+    kpi: KpiData;
+    counts: CountData;
+    quality: QualityData;
+    zones: ZoneData[];
+    groups: GroupData[];
+    usersActive: UserData[];
+    usersIdle: UserData[];
+    dayGroups: DayGroupData[];
+    dayUsers: DayUserData[];
+    charts: ChartData;
+}
+
+function main(
+    workbook: ExcelScript.Workbook,
+    runAtThai: string,
+    dashboardUrl: string,
+    sourceUrl: string,
+    maxActiveUsers: number,
+    maxIdleUsers: number,
+    maxDayUsers: number
+): string {
+    const sourceSheetName = "PA_Summary";
+    const summary = workbook.getWorksheet(sourceSheetName);
+
+    if (!summary) {
+        throw new Error(`ไม่พบชีต ${sourceSheetName}`);
+    }
+    const warnings: string[] = [];
+    const tableNames = [
+        "tbl_KPI",
+        "tbl_Zone",
+        "tbl_Group",
+        "tbl_GroupUser11",
+        "tbl_TeamDayUser",
+        "tbl_TeamDayGroup"
+    ];
+    const found: string[] = [];
+    const missing: string[] = [];
+    const tables: TableData[] = [];
+
+    tableNames.forEach((name) => {
+        const table = workbook.getTable(name);
+        if (table) {
+            found.push(name);
+            tables.push(readTable(table));
+        } else {
+            missing.push(name);
+            warnings.push(`ไม่พบตาราง ${name}`);
+        }
+    });
+
+    const kpiTable = getTableData(tables, "tbl_KPI");
+    const zoneTable = getTableData(tables, "tbl_Zone");
+    const groupTable = getTableData(tables, "tbl_Group");
+    const userTable = getTableData(tables, "tbl_GroupUser11");
+    const dayUserTable = getTableData(tables, "tbl_TeamDayUser");
+    const dayGroupTable = getTableData(tables, "tbl_TeamDayGroup");
+
+    const windowDays = positiveNumber(summary.getRange("B5").getValue(), 7);
+    const targetM = positiveNumber(summary.getRange("B6").getValue(), 4);
+    const targetL = positiveNumber(summary.getRange("B7").getValue(), 2);
+    const slaTarget = positiveNumber(summary.getRange("B8").getValue(), 80);
+    const zoneTargetPct = 5;
+
+    const kpi = buildKpi(kpiTable, warnings);
+    const zones = buildZones(zoneTable, zoneTargetPct, warnings);
+    const groups = buildGroups(groupTable, slaTarget, warnings);
+    const ytdValues = readYtd(summary, userTable);
+    const allUsers = buildUsers(userTable, ytdValues, targetM, targetL, slaTarget, warnings);
+    const allDayUsers = buildDayUsers(dayUserTable, warnings);
+    const dayGroups = buildDayGroups(dayGroupTable, warnings);
+
+    const activeAll = allUsers
+        .filter((item) => item.complete > 0 || item.jobPerDay > 0)
+        .sort((a, b) => b.pctComplete - a.pctComplete || a.user.localeCompare(b.user));
+    const idleAll = allUsers
+        .filter((item) => item.complete <= 0 && item.jobPerDay <= 0)
+        .sort((a, b) => a.group.localeCompare(b.group) || a.user.localeCompare(b.user));
+    const daySorted = allDayUsers
+        .slice()
+        .sort((a, b) => b.workingDay - a.workingDay || a.user.localeCompare(b.user));
+
+    // ต้องการแสดงราย User มากกว่า 10 คน: ค่าว่างหรือ 0–10 จาก Flow จะใช้ค่าเริ่มต้น 30 คน
+    const activeLimit = clampLimit(maxActiveUsers, 30, 11, 40);
+    const idleLimit = clampLimit(maxIdleUsers, 12, 1, 20);
+    const dayLimit = clampLimit(maxDayUsers, 16, 1, 30);
+    const usersActive = activeAll.slice(0, activeLimit);
+    const usersIdle = idleAll.slice(0, idleLimit);
+    const dayUsers = daySorted.slice(0, dayLimit);
+
+    const formulaErrorCount = countFormulaErrors(summary);
+    if (formulaErrorCount > 0) {
+        warnings.unshift(
+            `พบค่า #REF!/#NAME? หรือ Formula Error ${formatInt(formulaErrorCount)} จุดใน PA_Summary; ตรวจ workbook links [1]/[2] ก่อนใช้ตัวเลข`
+        );
+    }
+
+    const hasData = kpi.totalJob > 0 || zones.length > 0 || groups.length > 0 || allUsers.length > 0 || allDayUsers.length > 0;
+    const teamsTotal = groups.reduce((sum, item) => sum + item.teams, 0);
+    const quality = buildQuality(warnings, formulaErrorCount);
+    const runAt = cleanText(runAtThai) || "Power Automate (UTC)";
+    const reportDate = readReportDate(kpiTable, summary);
+
+    const data: CardData = {
+        showContent: hasData,
+        showEmptyState: !hasData,
+        showWarning: warnings.length > 0,
+        meta: {
+            title: "📡 3BB OSP Improvement — Daily KPI",
+            dataSet: "Optimize Hiring & MA (OPT)",
+            reportDate,
+            runAt,
+            windowDays,
+            slaTarget,
+            zoneTargetPct,
+            targetM,
+            targetL,
+            sourceLabel: "Excel Online (SharePoint) • PA_Summary",
+            dashboardUrl: cleanText(dashboardUrl) || "https://www.office.com/launch/excel",
+            sourceUrl: cleanText(sourceUrl) || "https://www.office.com/launch/excel"
+        },
+        kpi,
+        counts: {
+            rowsTotal: allUsers.length,
+            usersActive: activeAll.length,
+            usersIdle: idleAll.length,
+            zonesTotal: zones.length,
+            teamsTotal,
+            dayUsersTotal: allDayUsers.length,
+            activeShown: usersActive.length,
+            idleShown: usersIdle.length,
+            dayUsersShown: dayUsers.length
+        },
+        quality,
+        zones,
+        groups,
+        usersActive,
+        usersIdle,
+        dayGroups,
+        dayUsers,
+        charts: {
+            overview: buildOverviewChart(kpi),
+            zones: zones.map((item) => ({
+                x: barChartLabel(item.zone, item.completeText, item.pctCompleteText, 16),
+                y: item.pctComplete
+            })),
+            groups: groups.map((item) => ({
+                x: barChartLabel(item.shortGroup, item.jobPerDayText + "/" + item.capacityText, item.pctCompleteText, 12),
+                y: item.pctComplete
+            })),
+            users: usersActive.map((item) => ({
+                x: barChartLabel(item.user, item.jobPerDayText + "/" + item.targetText, item.pctCompleteText, 14),
+                y: item.pctComplete
+            })),
+            dayTime: dayGroups.map((item) => ({
+                title: item.title,
+                remainingDay: item.remainingDay,
+                dayOff: item.dayOff,
+                workingDay: item.workingDay
+            }))
+        }
+    };
+
+    return buildAdaptiveCardJson(data);
+}
+
+function readTable(table: ExcelScript.Table): TableData {
+    const body = table.getRangeBetweenHeaderAndTotal();
+    return {
+        name: table.getName(),
+        headers: table.getHeaderRowRange().getTexts()[0].map((item) => cleanText(item)),
+        values: body.getValues(),
+        texts: body.getTexts(),
+        dataStartRow: body.getRowIndex()
+    };
+}
+
+function getTableData(tables: TableData[], name: string): TableData | null {
+    const match = tables.find((table) => table.name === name);
+    return match || null;
+}
+
+function columnIndex(table: TableData, header: string): number {
+    const key = normalizeKey(header);
+    return table.headers.findIndex((item) => normalizeKey(item) === key);
+}
+
+function cell(table: TableData | null, rowIndex: number, header: string, preferText: boolean): CellValue {
+    if (!table || rowIndex < 0 || rowIndex >= table.values.length) return "";
+    const col = columnIndex(table, header);
+    if (col < 0) return "";
+    return preferText ? table.texts[rowIndex][col] : table.values[rowIndex][col];
+}
+
+function buildKpi(table: TableData | null, warnings: string[]): KpiData {
+    if (!table || table.values.length === 0) {
+        warnings.push("tbl_KPI ไม่มีข้อมูล");
+    }
+    const totalJob = numberFrom(cell(table, 0, "TotalJob", false), warnings, "KPI.TotalJob");
+    const completeJob = numberFrom(cell(table, 0, "CompleteJob", false), warnings, "KPI.CompleteJob");
+    const inProgress = numberFrom(cell(table, 0, "InProgress", false), warnings, "KPI.InProgress");
+    const pctRaw = numberFrom(cell(table, 0, "PctComplete", false), warnings, "KPI.PctComplete");
+    const pctComplete = pctRaw > 0 ? pctRaw : percent(completeJob, totalJob);
+    const newEntry14d = numberFrom(cell(table, 0, "NewEntry14d", false), warnings, "KPI.NewEntry14d");
+    return {
+        totalJob,
+        totalJobText: formatInt(totalJob),
+        completeJob,
+        completeJobText: formatInt(completeJob),
+        inProgress,
+        inProgressText: formatInt(inProgress),
+        pctComplete,
+        pctCompleteText: formatPct(pctComplete),
+        newEntry14d,
+        newEntry14dText: formatInt(newEntry14d)
+    };
+}
+
+function buildZones(table: TableData | null, targetPct: number, warnings: string[]): ZoneData[] {
+    if (!table) return [];
+    return table.values.map((row, index) => {
+        const zone = cleanText(cell(table, index, "Zone", true));
+        const total = numberFrom(cell(table, index, "Total", false), warnings, `Zone.${zone}.Total`);
+        const complete = numberFrom(cell(table, index, "Complete", false), warnings, `Zone.${zone}.Complete`);
+        const inProgress = numberFrom(cell(table, index, "InProgress", false), warnings, `Zone.${zone}.InProgress`);
+        const pctRaw = numberFrom(cell(table, index, "PctComplete", false), warnings, `Zone.${zone}.PctComplete`);
+        const pctComplete = pctRaw > 0 ? pctRaw : percent(complete, total);
+        const state = stateForPercent(pctComplete, targetPct, 2);
+        return {
+            zone: zone || `Zone ${index + 1}`,
+            total,
+            totalText: formatInt(total),
+            complete,
+            completeText: formatInt(complete),
+            inProgress,
+            inProgressText: formatInt(inProgress),
+            pctComplete,
+            pctCompleteText: formatPct(pctComplete),
+            icon: state.icon,
+            color: state.color
+        };
+    }).filter((item) => item.zone !== "");
+}
+
+function buildGroups(table: TableData | null, slaTarget: number, warnings: string[]): GroupData[] {
+    if (!table) return [];
+    return table.values.map((row, index) => {
+        const group = cleanText(cell(table, index, "Group", true));
+        const teams = numberFrom(cell(table, index, "Teams", false), warnings, `Group.${group}.Teams`);
+        const capacityPerDay = numberFrom(cell(table, index, "CapacityPerDay", false), warnings, `Group.${group}.CapacityPerDay`);
+        const complete = numberFrom(cell(table, index, "Complete", false), warnings, `Group.${group}.Complete`);
+        const jobPerDay = numberFrom(cell(table, index, "JobPerDay", false), warnings, `Group.${group}.JobPerDay`);
+        const pctRaw = numberFrom(cell(table, index, "PctComplete", false), warnings, `Group.${group}.PctComplete`);
+        const pctComplete = pctRaw > 0 ? pctRaw : percent(jobPerDay, capacityPerDay);
+        const state = stateForPercent(pctComplete, slaTarget, 50);
+        return {
+            group: group || `Group ${index + 1}`,
+            shortGroup: group.indexOf("(M)") >= 0 ? "M" : group.indexOf("(L)") >= 0 ? "L" : compactLabel(group, 12),
+            teams,
+            teamsText: formatInt(teams),
+            capacityPerDay,
+            capacityText: formatDecimal(capacityPerDay),
+            complete,
+            completeText: formatInt(complete),
+            jobPerDay,
+            jobPerDayText: formatDecimal(jobPerDay),
+            pctComplete,
+            pctCompleteText: formatPct(pctComplete),
+            sla: pctComplete >= slaTarget ? "PASS" : "FAIL",
+            icon: state.icon,
+            color: state.color
+        };
+    }).filter((item) => item.group !== "");
+}
+
+function buildUsers(
+    table: TableData | null,
+    ytdValues: number[],
+    targetM: number,
+    targetL: number,
+    slaTarget: number,
+    warnings: string[]
+): UserData[] {
+    if (!table) return [];
+    return table.values.map((row, index) => {
+        const team = cleanText(cell(table, index, "Team", true));
+        const rawUser = cleanText(cell(table, index, "User", true));
+        const user = displayUser(rawUser, team, index);
+        const groupRaw = cleanText(cell(table, index, "Group", true)).toUpperCase();
+        const group = groupRaw.indexOf("L") >= 0 ? "L" : groupRaw.indexOf("M") >= 0 ? "M" : "-";
+        const targetValue = numberFrom(cell(table, index, "TargetPerDay", false), warnings, `User.${user}.TargetPerDay`);
+        const targetPerDay = targetValue > 0 ? targetValue : group === "M" ? targetM : group === "L" ? targetL : 0;
+        const complete = numberFrom(cell(table, index, "Complete", false), warnings, `User.${user}.Complete`);
+        const inProgress = numberFrom(cell(table, index, "InProgress", false), warnings, `User.${user}.InProgress`);
+        const ytd = index < ytdValues.length ? ytdValues[index] : 0;
+        const jobValue = numberFrom(cell(table, index, "JobPerDay", false), warnings, `User.${user}.JobPerDay`);
+        const jobPerDay = jobValue > 0 ? jobValue : ytd > 0 ? round(complete / ytd, 2) : 0;
+        const pctValue = numberFrom(cell(table, index, "PctComplete", false), warnings, `User.${user}.PctComplete`);
+        const pctComplete = pctValue > 0 ? pctValue : percent(jobPerDay, targetPerDay);
+        const state = stateForPercent(pctComplete, slaTarget, 50);
+        return {
+            user,
+            team,
+            group,
+            targetPerDay,
+            targetText: formatDecimal(targetPerDay),
+            complete,
+            completeText: formatInt(complete),
+            inProgress,
+            inProgressText: formatInt(inProgress),
+            jobPerDay,
+            jobPerDayText: formatDecimal(jobPerDay),
+            pctComplete,
+            pctCompleteText: formatPct(pctComplete),
+            sla: pctComplete >= slaTarget ? "PASS" : "FAIL",
+            icon: state.icon,
+            color: state.color,
+            ytd,
+            ytdText: formatInt(ytd)
+        };
+    }).filter((item) => item.team !== "" || item.user !== "ไม่ระบุชื่อ");
+}
+
+function buildDayUsers(table: TableData | null, warnings: string[]): DayUserData[] {
+    if (!table) return [];
+    return table.values.map((row, index) => {
+        const team = cleanText(cell(table, index, "Team", true));
+        const rawUser = cleanText(cell(table, index, "User", true));
+        const user = displayUser(rawUser, team, index);
+        const groupRaw = cleanText(cell(table, index, "Group", true)).toUpperCase();
+        const group = groupRaw.indexOf("L") >= 0 ? "L" : groupRaw.indexOf("M") >= 0 ? "M" : "-";
+        const remainingDay = numberFrom(cell(table, index, "RemainingDay", false), warnings, `DayUser.${user}.RemainingDay`);
+        const dayOff = numberFrom(cell(table, index, "DayOff", false), warnings, `DayUser.${user}.DayOff`);
+        const workingDay = numberFrom(cell(table, index, "WorkingDay", false), warnings, `DayUser.${user}.WorkingDay`);
+        return {
+            user,
+            team,
+            group,
+            remainingDay,
+            remainingText: formatInt(remainingDay),
+            dayOff,
+            dayOffText: formatInt(dayOff),
+            workingDay,
+            workingText: formatInt(workingDay),
+            icon: workingDay > 0 ? "🟢" : "⚪",
+            color: workingDay > 0 ? "Good" : "Attention"
+        };
+    }).filter((item) => item.team !== "" || item.user !== "ไม่ระบุชื่อ");
+}
+
+function buildDayGroups(table: TableData | null, warnings: string[]): DayGroupData[] {
+    if (!table) return [];
+    return table.values.map((row, index) => {
+        const groupRaw = cleanText(cell(table, index, "Group", true)).toUpperCase();
+        const group = groupRaw.indexOf("L") >= 0 ? "L" : groupRaw.indexOf("M") >= 0 ? "M" : groupRaw || "-";
+        const remainingDay = numberFrom(cell(table, index, "RemainingDay", false), warnings, `DayGroup.${group}.RemainingDay`);
+        const dayOff = numberFrom(cell(table, index, "DayOff", false), warnings, `DayGroup.${group}.DayOff`);
+        const workingDay = numberFrom(cell(table, index, "WorkingDay", false), warnings, `DayGroup.${group}.WorkingDay`);
+        return {
+            group,
+            title: group === "M" ? "Optimize (M)" : group === "L" ? "Optimize (L)" : group,
+            remainingDay,
+            remainingText: formatInt(remainingDay),
+            dayOff,
+            dayOffText: formatInt(dayOff),
+            workingDay,
+            workingText: formatInt(workingDay)
+        };
+    }).filter((item) => item.group !== "-");
+}
+
+function readYtd(sheet: ExcelScript.Worksheet, table: TableData | null): number[] {
+    if (!table || table.values.length === 0) return [];
+    const headerRow = Math.max(0, table.dataStartRow - 1);
+    const used = sheet.getUsedRange(true);
+    if (!used) return [];
+    const headerTexts = sheet.getRangeByIndexes(headerRow, 0, 1, used.getColumnCount()).getTexts()[0];
+    const ytdColumn = headerTexts.findIndex((item) => normalizeKey(item) === "ytd");
+    if (ytdColumn < 0) return [];
+    return sheet
+        .getRangeByIndexes(table.dataStartRow, ytdColumn, table.values.length, 1)
+        .getValues()
+        .map((row) => safeNumber(row[0]));
+}
+
+function readReportDate(table: TableData | null, sheet: ExcelScript.Worksheet): string {
+    const fromTable = cleanText(cell(table, 0, "ReportDate", true));
+    if (fromTable && !isFormulaError(fromTable)) return fromTable;
+    const fallback = cleanText(sheet.getRange("B4").getText());
+    return fallback && !isFormulaError(fallback) ? fallback : "ไม่ระบุวันที่";
+}
+
+function countFormulaErrors(sheet: ExcelScript.Worksheet): number {
+    const used = sheet.getUsedRange(true);
+    if (!used) return 0;
+    let count = 0;
+    used.getTexts().forEach((row) => row.forEach((value) => {
+        if (isFormulaError(value)) count += 1;
+    }));
+    return count;
+}
+
+function buildOverviewChart(kpi: KpiData): DonutPoint[] {
+    const accounted = kpi.completeJob + kpi.inProgress;
+    const other = Math.max(0, kpi.totalJob - accounted);
+    const chartTotal = accounted + other;
+    const points: DonutPoint[] = [
+        {
+            legend: "✅ Completed • " + kpi.completeJobText + " (" + formatPct(percent(kpi.completeJob, chartTotal)) + ")",
+            value: kpi.completeJob,
+            color: "good"
+        },
+        {
+            legend: "⏳ In progress • " + kpi.inProgressText + " (" + formatPct(percent(kpi.inProgress, chartTotal)) + ")",
+            value: kpi.inProgress,
+            color: "warning"
+        }
+    ];
+    if (other > 0) {
+        points.push({
+            legend: "⚪ อื่น ๆ • " + formatInt(other) + " (" + formatPct(percent(other, chartTotal)) + ")",
+            value: other,
+            color: "neutral"
+        });
+    }
+    return points;
+}
+
+function buildQuality(warnings: string[], formulaErrors: number): QualityData {
+    const unique = warnings.filter((item, index, array) => array.indexOf(item) === index).slice(0, 8);
+    if (formulaErrors > 0) {
+        return {
+            level: "Attention",
+            title: "⚠️ พบสูตรหรือ Workbook Link ที่ยังไม่พร้อม",
+            message: unique.join(" • "),
+            formulaErrorCount: formulaErrors,
+            warnings: unique
+        };
+    }
+    if (unique.length > 0) {
+        return {
+            level: "Warning",
+            title: "🟡 โปรดตรวจสอบคุณภาพข้อมูล",
+            message: unique.join(" • "),
+            formulaErrorCount: formulaErrors,
+            warnings: unique
+        };
+    }
+    return {
+        level: "Good",
+        title: "🟢 ข้อมูลพร้อมใช้งาน",
+        message: "ตรวจพบตารางและค่าที่จำเป็นครบ",
+        formulaErrorCount: 0,
+        warnings: []
+    };
+}
+
+function numberFrom(value: CellValue, warnings: string[], label: string): number {
+    if (typeof value === "string" && isFormulaError(value)) {
+        warnings.push(`${label} = ${value}`);
+        return 0;
+    }
+    return safeNumber(value);
+}
+
+function displayUser(rawUser: string, team: string, index: number): string {
+    if (rawUser && !isFormulaError(rawUser) && rawUser.toLowerCase() !== "xxx") return rawUser;
+    const parts = team.split("|");
+    const suffix = parts.length > 1 ? cleanText(parts[parts.length - 1]) : cleanText(team);
+    if (suffix && suffix.toLowerCase() !== "xxx") return suffix;
+    return suffix || `ไม่ระบุชื่อ ${index + 1}`;
+}
+
+function stateForPercent(value: number, goodAt: number, warningAt: number): { icon: string; color: string } {
+    if (value >= goodAt) return { icon: "🟢", color: "Good" };
+    if (value >= warningAt) return { icon: "🟡", color: "Warning" };
+    return { icon: "🔴", color: "Attention" };
+}
+
+function normalizeKey(value: string): string {
+    return cleanText(value).toLowerCase().replace(/[^a-z0-9ก-๙]/g, "");
+}
+
+function cleanText(value: CellValue): string {
+    return value === null ? "" : String(value).replace(/\s+/g, " ").trim();
+}
+
+function isFormulaError(value: string): boolean {
+    return /^#(ref!|name\?|value!|n\/a|div\/0!|num!|null!)/i.test(cleanText(value));
+}
+
+function safeNumber(value: CellValue): number {
+    if (typeof value === "number") return Number.isFinite(value) ? value : 0;
+    if (typeof value === "boolean") return value ? 1 : 0;
+    const cleaned = cleanText(value).replace(/,/g, "").replace(/%$/, "");
+    if (!cleaned || isFormulaError(cleaned)) return 0;
+    const parsed = Number(cleaned);
+    return Number.isFinite(parsed) ? parsed : 0;
+}
+
+function positiveNumber(value: CellValue, fallback: number): number {
+    const parsed = safeNumber(value);
+    return parsed > 0 ? parsed : fallback;
+}
+
+function percent(numerator: number, denominator: number): number {
+    return denominator > 0 ? round((numerator / denominator) * 100, 1) : 0;
+}
+
+function round(value: number, digits: number): number {
+    const factor = Math.pow(10, digits);
+    return Math.round(value * factor) / factor;
+}
+
+function formatInt(value: number): string {
+    return Math.round(value).toLocaleString("en-US");
+}
+
+function formatDecimal(value: number): string {
+    return round(value, 2).toFixed(2).replace(/\.00$/, "").replace(/(\.\d)0$/, "$1");
+}
+
+function formatPct(value: number): string {
+    return `${round(value, 1).toFixed(1).replace(/\.0$/, "")}%`;
+}
+
+function clampLimit(value: number, fallback: number, min: number, max: number): number {
+    const parsed = Math.round(safeNumber(value));
+    if (parsed < min) return fallback;
+    return Math.min(max, parsed);
+}
+
+function compactLabel(value: string, maxLength: number): string {
+    const text = cleanText(value);
+    return text.length <= maxLength ? text : `${text.slice(0, maxLength - 1)}…`;
+}
+
+function barChartLabel(label: string, valueText: string, pctText: string, maxLabelLength: number): string {
+    return compactLabel(label, maxLabelLength) + " • " + valueText + " (" + pctText + ")";
+}
+
+
+/* ==================== DIRECT ADAPTIVE CARD BUILDER ==================== */
+
+function buildAdaptiveCardJson(data: CardData): string {
+    const activeOriginal = data.usersActive.slice();
+    const idleOriginal = data.usersIdle.slice();
+    const dayOriginal = data.dayUsers.slice();
+    // ลดจำนวนแถวแบบค่อยเป็นค่อยไป เพื่อคงจำนวนราย User ให้มากที่สุดเท่าที่ Teams รับได้
+    const tiers = [
+        [30, 12, 16],
+        [26, 12, 14],
+        [22, 10, 12],
+        [18, 10, 8],
+        [15, 8, 4],
+        [12, 6, 0]
+    ];
+
+    let finalJson = "";
+    for (let index = 0; index < tiers.length; index += 1) {
+        data.usersActive = activeOriginal.slice(0, tiers[index][0]);
+        data.usersIdle = idleOriginal.slice(0, tiers[index][1]);
+        data.dayUsers = dayOriginal.slice(0, tiers[index][2]);
+        data.counts.activeShown = data.usersActive.length;
+        data.counts.idleShown = data.usersIdle.length;
+        data.counts.dayUsersShown = data.dayUsers.length;
+        data.charts.users = data.usersActive.map((item) => ({
+            x: barChartLabel(item.user, item.jobPerDayText + "/" + item.targetText, item.pctCompleteText, 14),
+            y: item.pctComplete
+        }));
+        finalJson = JSON.stringify(buildAdaptiveCard(data));
+        if (utf8ByteLength(finalJson) <= 27000) return finalJson;
+    }
+
+    return JSON.stringify(buildCompactCard(data));
+}
+
+function buildAdaptiveCard(data: CardData): object {
+    const body: object[] = [];
+    body.push({
+        type: "Container",
+        style: "emphasis",
+        bleed: true,
+        items: [{
+            type: "ColumnSet",
+            columns: [
+                cardColumn("auto", [cardText("📡", { size: "ExtraLarge", spacing: "None" })]),
+                cardColumn("stretch", [
+                    cardText(data.meta.title, { size: "Large", weight: "Bolder", spacing: "None" }),
+                    cardText(data.meta.dataSet + " • รอบข้อมูล " + data.meta.reportDate + " • " + data.meta.windowDays + " วัน", { size: "Small", isSubtle: true, spacing: "None" }),
+                ])
+            ]
+        }]
+    });
+
+    if (data.showWarning) {
+        body.push({
+            type: "Container",
+            style: "attention",
+            bleed: true,
+            items: [
+                cardText(data.quality.title, { weight: "Bolder", color: "Attention" }),
+                cardText(data.quality.message, { size: "Small", spacing: "Small" })
+            ]
+        });
+    }
+
+    if (data.showEmptyState) {
+        body.push({
+            type: "Container",
+            verticalContentAlignment: "Center",
+            minHeight: "180px",
+            items: [
+                cardText("🗂️ ไม่พบข้อมูลในรอบนี้", { size: "Large", weight: "Bolder", horizontalAlignment: "Center" }),
+                cardText("ตรวจสอบว่า PA_Summary ถูกคำนวณและมีข้อมูลใน Table แล้ว", { size: "Small", isSubtle: true, horizontalAlignment: "Center" }),
+                cardText("หากพบ #REF! หรือ #NAME? ให้แก้ Workbook Link [1]/[2] และบันทึกไฟล์ก่อนรัน Flow ใหม่", { size: "Small", color: "Attention", horizontalAlignment: "Center" })
+            ]
+        });
+    }
+
+    if (data.showContent) {
+        appendKpi(body, data);
+        appendZones(body, data);
+        appendGroups(body, data);
+        appendUsers(body, data);
+        appendDayTime(body, data);
+    }
+
+    body.push(cardText("🔗 Source of information • PA_Summary", { size: "Small", isSubtle: true, separator: true, spacing: "Medium" }));
+
+    return {
+        $schema: "https://adaptivecards.io/schemas/adaptive-card.json",
+        type: "AdaptiveCard",
+        version: "1.5",
+        fallbackText: "รายงาน KPI 3BB OSP Improvement — กรุณาเปิดด้วย Microsoft Teams เวอร์ชันล่าสุด",
+        msteams: { width: "Full" },
+        body,
+        actions: [
+            { type: "Action.ToggleVisibility", title: "👥 ซ่อน/แสดง User ไม่มีผลงาน", targetElements: ["idleUsers"] },
+            { type: "Action.ToggleVisibility", title: "📅 Day Time ราย User", targetElements: ["dayUsers"] }
+        ]
+    };
+}
+
+function appendKpi(body: object[], data: CardData): void {
+    const overviewLegend = data.charts.overview.map((item) => item.legend).join("   ");
+    body.push({
+        type: "Container",
+        items: [
+            cardText("📊 ① KPI ภาพรวม", { weight: "Bolder", color: "Accent", size: "Medium" }),
+            {
+                type: "ColumnSet",
+                targetWidth: "atLeast:standard",
+                columns: [
+                    metricColumn("📦 งานทั้งหมด", data.kpi.totalJobText, "Default"),
+                    metricColumn("✅ Completed", data.kpi.completeJobText, "Good"),
+                    metricColumn("⏳ In progress", data.kpi.inProgressText, "Warning"),
+                    metricColumn("🆕 งานเข้าใหม่", data.kpi.newEntry14dText, "Accent"),
+                    metricColumn("🎯 อัตราสำเร็จ", data.kpi.pctCompleteText, "Accent")
+                ]
+            },
+            {
+                type: "Container",
+                targetWidth: "atMost:narrow",
+                items: [
+                    { type: "ColumnSet", columns: [metricColumn("📦 งานทั้งหมด", data.kpi.totalJobText, "Default"), metricColumn("✅ Completed", data.kpi.completeJobText, "Good")] },
+                    { type: "ColumnSet", columns: [metricColumn("⏳ In progress", data.kpi.inProgressText, "Warning"), metricColumn("🆕 งานเข้าใหม่", data.kpi.newEntry14dText, "Accent")] },
+                    { type: "ColumnSet", columns: [metricColumn("🎯 อัตราสำเร็จ", data.kpi.pctCompleteText, "Accent"), metricColumn("👷 ทีมทั้งหมด", formatInt(data.counts.teamsTotal), "Default")] }
+                ]
+            },
+            cardText("🆕 งานเข้าใหม่ = 14 วันล่าสุด • 👷 ทีมทั้งหมด " + formatInt(data.counts.teamsTotal) + " ทีม • 🎯 SLA ≥ " + data.meta.slaTarget + "%", { size: "Small", isSubtle: true, spacing: "Small" }),
+            cardText("🥧 สัดส่วนสถานะงาน — " + overviewLegend, { size: "Small", isSubtle: true, spacing: "Small" })
+        ]
+    });
+}
+
+function appendZones(body: object[], data: CardData): void {
+    const rows: object[] = [
+        cardText("② ภาพรวมตามโซน (Local Base)", { weight: "Bolder", color: "Accent", separator: true, spacing: "Medium" }),
+        {
+            type: "Chart.HorizontalBar",
+            title: "% Complete ตามโซน",
+            xAxisTitle: "% Complete",
+            colorSet: "categorical",
+            targetWidth: "atLeast:standard",
+            data: data.charts.zones,
+            fallback: cardText("ดูรายละเอียดตามโซนด้านล่าง", { size: "Small", isSubtle: true })
+        },
+        {
+            type: "ColumnSet",
+            separator: true,
+            spacing: "Small",
+            columns: [
+                cardColumn(38, [cardText("โซน", { size: "Small", weight: "Bolder", isSubtle: true })]),
+                cardColumn(20, [cardText("ทั้งหมด", { size: "Small", weight: "Bolder", isSubtle: true, horizontalAlignment: "Right" })]),
+                cardColumn(20, [cardText("เสร็จ", { size: "Small", weight: "Bolder", isSubtle: true, horizontalAlignment: "Right" })]),
+                cardColumn(22, [cardText("%", { size: "Small", weight: "Bolder", isSubtle: true, horizontalAlignment: "Right" })])
+            ]
+        }
+    ];
+    data.zones.forEach((item) => rows.push({
+        type: "ColumnSet",
+        spacing: "Small",
+        columns: [
+            cardColumn(38, [cardText(item.icon + " " + item.zone, { size: "Small", weight: "Bolder" })]),
+            cardColumn(20, [cardText(item.totalText, { size: "Small", horizontalAlignment: "Right" })]),
+            cardColumn(20, [cardText(item.completeText, { size: "Small", horizontalAlignment: "Right", color: "Good" })]),
+            cardColumn(22, [cardText(item.pctCompleteText, { size: "Small", horizontalAlignment: "Right", color: item.color, weight: "Bolder" })])
+        ]
+    }));
+    body.push({ type: "Container", items: rows });
+}
+
+function appendGroups(body: object[], data: CardData): void {
+    const rows: object[] = [
+        cardText("③ Performance Team (M/L) — SLA ≥ " + data.meta.slaTarget + "% ของ capacity", { weight: "Bolder", color: "Accent", separator: true, spacing: "Medium" }),
+        {
+            type: "Chart.HorizontalBar",
+            title: "% ต่อ Capacity รายกลุ่ม",
+            xAxisTitle: "% Capacity",
+            colorSet: "categorical",
+            targetWidth: "atLeast:standard",
+            data: data.charts.groups,
+            fallback: cardText("ดูผลรายกลุ่มด้านล่าง", { size: "Small", isSubtle: true })
+        }
+    ];
+    data.groups.forEach((item) => rows.push({
+        type: "ColumnSet",
+        separator: true,
+        spacing: "Small",
+        columns: [
+            cardColumn(46, [
+                cardText(item.icon + " " + item.group, { size: "Small", weight: "Bolder" }),
+                cardText(item.teamsText + " ทีม • Complete " + item.completeText, { size: "Small", isSubtle: true, spacing: "None" })
+            ]),
+            cardColumn(28, [cardText(item.jobPerDayText + " / " + item.capacityText, { size: "Small", weight: "Bolder", horizontalAlignment: "Right" })]),
+            cardColumn(26, [cardText(item.pctCompleteText, { size: "Small", weight: "Bolder", color: item.color, horizontalAlignment: "Right" })])
+        ]
+    }));
+    body.push({ type: "Container", items: rows });
+}
+
+function appendUsers(body: object[], data: CardData): void {
+    const rows: object[] = [
+        cardText("👤 ③ ราย User — Completed job/day เทียบ target ของกลุ่ม", { weight: "Bolder", color: "Accent", separator: true, spacing: "Medium" }),
+        cardText("🟢 ≥ " + data.meta.slaTarget + "% • 🟡 50–79% • 🔴 < 50%", { size: "Small", isSubtle: true }),
+        cardText("👥 แสดง " + (data.counts.activeShown + data.counts.idleShown) + "/" + data.counts.rowsTotal + " คน (✅ มีผลงาน " + data.counts.activeShown + "/" + data.counts.usersActive + " • ⚪ ยังไม่มีผลงาน " + data.counts.idleShown + "/" + data.counts.usersIdle + ")", { size: "Small", isSubtle: true, spacing: "None" }),
+        {
+            type: "Chart.HorizontalBar",
+            title: "Top User ตาม % Target",
+            xAxisTitle: "% Target",
+            colorSet: "categorical",
+            targetWidth: "atLeast:standard",
+            data: data.charts.users,
+            fallback: cardText("ดูผลงานราย User ด้านล่าง", { size: "Small", isSubtle: true })
+        }
+    ];
+    data.usersActive.forEach((item) => rows.push({
+        type: "ColumnSet",
+        separator: true,
+        spacing: "Small",
+        columns: [
+            cardColumn(48, [
+                cardText(item.icon + " " + item.user, { size: "Small", weight: "Bolder" }),
+                cardText("(" + item.group + ") ✓" + item.completeText + " ⧗" + item.inProgressText + " • Working " + item.ytdText + " วัน", { size: "Small", isSubtle: true, spacing: "None" })
+            ]),
+            cardColumn(27, [cardText(item.jobPerDayText + " / " + item.targetText, { size: "Small", weight: "Bolder", horizontalAlignment: "Right" })]),
+            cardColumn(25, [cardText(item.pctCompleteText, { size: "Small", weight: "Bolder", color: item.color, horizontalAlignment: "Right" })])
+        ]
+    }));
+    const idleItems: object[] = [cardText("⚪ ยังไม่มีผลงาน " + data.counts.usersIdle + " คน (แสดง " + data.counts.idleShown + ")", { size: "Small", weight: "Bolder", color: "Attention" })];
+    data.usersIdle.forEach((item) => idleItems.push(cardText("• " + item.user + " (" + item.group + ") — target " + item.targetText + "/วัน", { size: "Small", color: "Attention", spacing: "None" })));
+    rows.push({ type: "Container", id: "idleUsers", isVisible: true, separator: true, items: idleItems });
+    body.push({ type: "Container", items: rows });
+}
+
+function appendDayTime(body: object[], data: CardData): void {
+    const chartData: object[] = data.dayGroups.map((item) => {
+        const totalDay = item.remainingDay + item.dayOff + item.workingDay;
+        return {
+            title: item.title,
+            data: [
+                {
+                    legend: "Remaining • " + item.remainingText + " (" + formatPct(percent(item.remainingDay, totalDay)) + ")",
+                    value: item.remainingDay,
+                    color: "neutral"
+                },
+                {
+                    legend: "Day Off • " + item.dayOffText + " (" + formatPct(percent(item.dayOff, totalDay)) + ")",
+                    value: item.dayOff,
+                    color: "warning"
+                },
+                {
+                    legend: "Working • " + item.workingText + " (" + formatPct(percent(item.workingDay, totalDay)) + ")",
+                    value: item.workingDay,
+                    color: "good"
+                }
+            ]
+        };
+    });
+    const rows: object[] = [
+        cardText("④ Team Day Time (OPT) — Remaining / Day Off / Working", { weight: "Bolder", color: "Accent", separator: true, spacing: "Medium" }),
+        {
+            type: "Chart.HorizontalBar.Stacked",
+            title: "Day Time รวมตามกลุ่ม (M/L)",
+            targetWidth: "atLeast:standard",
+            data: chartData,
+            fallback: cardText("ดูยอดรวม Day Time ด้านล่าง", { size: "Small", isSubtle: true })
+        }
+    ];
+    data.dayGroups.forEach((item) => rows.push({
+        type: "ColumnSet",
+        separator: true,
+        spacing: "Small",
+        columns: [
+            cardColumn(34, [cardText((item.group === "M" ? "🅼 " : "🅻 ") + item.title, { size: "Small", weight: "Bolder" })]),
+            cardColumn(22, [cardText("R " + item.remainingText, { size: "Small", color: "Accent", horizontalAlignment: "Right" })]),
+            cardColumn(22, [cardText("Off " + item.dayOffText, { size: "Small", color: "Warning", horizontalAlignment: "Right" })]),
+            cardColumn(22, [cardText("Work " + item.workingText, { size: "Small", color: "Good", weight: "Bolder", horizontalAlignment: "Right" })])
+        ]
+    }));
+    const dayItems: object[] = [cardText("ราย User — R / Off / Working (แสดง " + data.counts.dayUsersShown + "/" + data.counts.dayUsersTotal + ")", { size: "Small", weight: "Bolder" })];
+    data.dayUsers.forEach((item) => dayItems.push(cardText(item.icon + " " + item.user + " (" + item.group + ") — " + item.remainingText + " / " + item.dayOffText + " / " + item.workingText, { size: "Small", color: item.color, spacing: "None" })));
+    rows.push({ type: "Container", id: "dayUsers", isVisible: false, separator: true, items: dayItems });
+    body.push({ type: "Container", items: rows });
+}
+
+function buildCompactCard(data: CardData): object {
+    return {
+        $schema: "https://adaptivecards.io/schemas/adaptive-card.json",
+        type: "AdaptiveCard",
+        version: "1.5",
+        msteams: { width: "Full" },
+        body: [
+            cardText("📡 3BB OSP Improvement — Daily KPI", { size: "Large", weight: "Bolder", color: "Accent" }),
+            cardText("รอบข้อมูล " + data.meta.reportDate + " • " + data.meta.runAt, { size: "Small", isSubtle: true }),
+            cardText("① งานทั้งหมด " + data.kpi.totalJobText + " | ✅ " + data.kpi.completeJobText + " | ⏳ " + data.kpi.inProgressText + " | " + data.kpi.pctCompleteText, { weight: "Bolder" }),
+            cardText("③ M/L: " + data.groups.map((item) => item.shortGroup + " " + item.jobPerDayText + "/" + item.capacityText + " (" + item.pctCompleteText + ")").join(" • "), { size: "Small" }),
+            cardText("⚠️ Card ถูกย่ออัตโนมัติเพื่อให้ส่งเข้า Teams ได้ กรุณาเปิด Dashboard เพื่อดูรายละเอียดเต็ม", { size: "Small", color: "Warning" })
+        ],
+        actions: [
+            { type: "Action.OpenUrl", title: "📊 Dashboard", url: data.meta.dashboardUrl },
+            { type: "Action.OpenUrl", title: "📁 ไฟล์ต้นทาง", url: data.meta.sourceUrl }
+        ]
+    };
+}
+
+function cardText(text: string, options: object): object {
+    return Object.assign({ type: "TextBlock", text, wrap: true }, options);
+}
+
+function cardColumn(width: string | number, items: object[]): object {
+    return { type: "Column", width, items };
+}
+
+function metricColumn(label: string, value: string, color: string): object {
+    return cardColumn("stretch", [
+        cardText(label, { size: "Small", isSubtle: true, spacing: "None" }),
+        cardText(value, { size: "Large", weight: "Bolder", color, spacing: "None" })
+    ]);
+}
+
+function utf8ByteLength(value: string): number {
+    let bytes = 0;
+    for (let index = 0; index < value.length; index += 1) {
+        const code = value.charCodeAt(index);
+        if (code < 0x80) bytes += 1;
+        else if (code < 0x800) bytes += 2;
+        else if (code >= 0xD800 && code <= 0xDBFF && index + 1 < value.length) {
+            bytes += 4;
+            index += 1;
+        } else bytes += 3;
+    }
+    return bytes;
+}
