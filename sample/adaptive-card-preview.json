@@ -2,7 +2,7 @@
   "$schema": "https://adaptivecards.io/schemas/adaptive-card.json",
   "type": "AdaptiveCard",
   "version": "1.5",
-  "fallbackText": "รายงาน KPI 3BB OSP Improvement — กรุณาเปิดด้วย Microsoft Teams เวอร์ชันล่าสุด",
+  "fallbackText": "รายงาน Performance NQM — Daily KPI — กรุณาเปิดด้วย Microsoft Teams เวอร์ชันล่าสุด",
   "msteams": {
     "width": "Full"
   },
@@ -21,7 +21,7 @@
               "items": [
                 {
                   "type": "TextBlock",
-                  "text": "📡",
+                  "text": "🛠️",
                   "wrap": true,
                   "size": "ExtraLarge",
                   "spacing": "None"
@@ -34,7 +34,7 @@
               "items": [
                 {
                   "type": "TextBlock",
-                  "text": "📡 3BB OSP Improvement — Daily KPI",
+                  "text": "📊Performance NQM — Daily KPI📊",
                   "wrap": true,
                   "size": "Large",
                   "weight": "Bolder",
@@ -42,7 +42,7 @@
                 },
                 {
                   "type": "TextBlock",
-                  "text": "Optimize Hiring & MA (OPT) • รอบข้อมูล 25 ส.ค. 2026 • 7 วัน",
+                  "text": "Optimize Hiring & MA (OPT) • รอบข้อมูล 25 ส.ค. 2569 • 7 วัน",
                   "wrap": true,
                   "size": "Small",
                   "isSubtle": true,
@@ -59,7 +59,7 @@
       "items": [
         {
           "type": "TextBlock",
-          "text": "📊 ① KPI ภาพรวม",
+          "text": "📊 KPI Overview",
           "wrap": true,
           "weight": "Bolder",
           "color": "Accent",
@@ -75,7 +75,7 @@
               "items": [
                 {
                   "type": "TextBlock",
-                  "text": "📦 งานทั้งหมด",
+                  "text": "📦 Total Job",
                   "wrap": true,
                   "size": "Small",
                   "isSubtle": true,
@@ -141,7 +141,7 @@
               "items": [
                 {
                   "type": "TextBlock",
-                  "text": "🆕 งานเข้าใหม่",
+                  "text": "🎯 Progress",
                   "wrap": true,
                   "size": "Small",
                   "isSubtle": true,
@@ -149,7 +149,7 @@
                 },
                 {
                   "type": "TextBlock",
-                  "text": "348",
+                  "text": "75%",
                   "size": "Large",
                   "weight": "Bolder",
                   "color": "Accent",
@@ -163,7 +163,7 @@
               "items": [
                 {
                   "type": "TextBlock",
-                  "text": "🎯 อัตราสำเร็จ",
+                  "text": "🆕 งานเข้าใหม่",
                   "wrap": true,
                   "size": "Small",
                   "isSubtle": true,
@@ -171,7 +171,7 @@
                 },
                 {
                   "type": "TextBlock",
-                  "text": "75%",
+                  "text": "348",
                   "size": "Large",
                   "weight": "Bolder",
                   "color": "Accent",
@@ -322,7 +322,7 @@
                     },
                     {
                       "type": "TextBlock",
-                      "text": "13",
+                      "text": "19",
                       "size": "Large",
                       "weight": "Bolder",
                       "color": "Default",
@@ -336,15 +336,7 @@
         },
         {
           "type": "TextBlock",
-          "text": "🆕 งานเข้าใหม่ = 14 วันล่าสุด • 👷 ทีมทั้งหมด 13 ทีม • 🎯 SLA ≥ 80%",
-          "wrap": true,
-          "size": "Small",
-          "isSubtle": true,
-          "spacing": "Small"
-        },
-        {
-          "type": "TextBlock",
-          "text": "🥧 สัดส่วนสถานะงาน — ✅ Completed • 3,900 (75%)   ⏳ In progress • 900 (17.3%)   ⚪ อื่น ๆ • 400 (7.7%)",
+          "text": "🆕 งานเข้าใหม่ = 14 วันล่าสุด • 👷 ทีมทั้งหมด 19 ทีม • 🎯 SLA ≥ 80%",
           "wrap": true,
           "size": "Small",
           "isSubtle": true,
@@ -357,7 +349,7 @@
       "items": [
         {
           "type": "TextBlock",
-          "text": "② ภาพรวมตามโซน (Local Base)",
+          "text": "📍ภาพรวมตามโซน (Local Base)",
           "wrap": true,
           "weight": "Bolder",
           "color": "Accent",
@@ -372,20 +364,20 @@
           "targetWidth": "atLeast:standard",
           "data": [
             {
-              "x": "NE • 900 (75%)",
-              "y": 75
+              "x": "NE • 1,180 (81.4%)",
+              "y": 81.4
             },
             {
-              "x": "N • 700 (77.8%)",
-              "y": 77.8
+              "x": "North • 830 (74.1%)",
+              "y": 74.1
             },
             {
-              "x": "C • 1,100 (73.3%)",
-              "y": 73.3
+              "x": "Central • 1,020 (73.9%)",
+              "y": 73.9
             },
             {
-              "x": "S • 1,200 (75%)",
-              "y": 75
+              "x": "South • 870 (69.6%)",
+              "y": 69.6
             }
           ],
           "fallback": {
@@ -485,7 +477,7 @@
               "items": [
                 {
                   "type": "TextBlock",
-                  "text": "1,200",
+                  "text": "1,450",
                   "size": "Small",
                   "horizontalAlignment": "Right"
                 }
@@ -497,7 +489,7 @@
               "items": [
                 {
                   "type": "TextBlock",
-                  "text": "900",
+                  "text": "1,180",
                   "size": "Small",
                   "horizontalAlignment": "Right",
                   "color": "Good"
@@ -510,7 +502,7 @@
               "items": [
                 {
                   "type": "TextBlock",
-                  "text": "75%",
+                  "text": "81.4%",
                   "size": "Small",
                   "horizontalAlignment": "Right",
                   "color": "Good",
@@ -530,7 +522,7 @@
               "items": [
                 {
                   "type": "TextBlock",
-                  "text": "🟢 N",
+                  "text": "🟢 North",
                   "wrap": true,
                   "size": "Small",
                   "weight": "Bolder"
@@ -543,7 +535,7 @@
               "items": [
                 {
                   "type": "TextBlock",
-                  "text": "900",
+                  "text": "1,120",
                   "size": "Small",
                   "horizontalAlignment": "Right"
                 }
@@ -555,7 +547,7 @@
               "items": [
                 {
                   "type": "TextBlock",
-                  "text": "700",
+                  "text": "830",
                   "size": "Small",
                   "horizontalAlignment": "Right",
                   "color": "Good"
@@ -568,7 +560,7 @@
               "items": [
                 {
                   "type": "TextBlock",
-                  "text": "77.8%",
+                  "text": "74.1%",
                   "size": "Small",
                   "horizontalAlignment": "Right",
                   "color": "Good",
@@ -588,7 +580,7 @@
               "items": [
                 {
                   "type": "TextBlock",
-                  "text": "🟢 C",
+                  "text": "🟢 Central",
                   "wrap": true,
                   "size": "Small",
                   "weight": "Bolder"
@@ -601,7 +593,7 @@
               "items": [
                 {
                   "type": "TextBlock",
-                  "text": "1,500",
+                  "text": "1,380",
                   "size": "Small",
                   "horizontalAlignment": "Right"
                 }
@@ -613,7 +605,7 @@
               "items": [
                 {
                   "type": "TextBlock",
-                  "text": "1,100",
+                  "text": "1,020",
                   "size": "Small",
                   "horizontalAlignment": "Right",
                   "color": "Good"
@@ -626,7 +618,7 @@
               "items": [
                 {
                   "type": "TextBlock",
-                  "text": "73.3%",
+                  "text": "73.9%",
                   "size": "Small",
                   "horizontalAlignment": "Right",
                   "color": "Good",
@@ -646,7 +638,7 @@
               "items": [
                 {
                   "type": "TextBlock",
-                  "text": "🟢 S",
+                  "text": "🟢 South",
                   "wrap": true,
                   "size": "Small",
                   "weight": "Bolder"
@@ -659,7 +651,7 @@
               "items": [
                 {
                   "type": "TextBlock",
-                  "text": "1,600",
+                  "text": "1,250",
                   "size": "Small",
                   "horizontalAlignment": "Right"
                 }
@@ -671,7 +663,7 @@
               "items": [
                 {
                   "type": "TextBlock",
-                  "text": "1,200",
+                  "text": "870",
                   "size": "Small",
                   "horizontalAlignment": "Right",
                   "color": "Good"
@@ -684,7 +676,7 @@
               "items": [
                 {
                   "type": "TextBlock",
-                  "text": "75%",
+                  "text": "69.6%",
                   "size": "Small",
                   "horizontalAlignment": "Right",
                   "color": "Good",
@@ -701,7 +693,7 @@
       "items": [
         {
           "type": "TextBlock",
-          "text": "③ Performance Team (M/L) — SLA ≥ 80% ของ capacity",
+          "text": "👤 Performance Team (M/L) — SLA ≥ 80% ของ capacity",
           "wrap": true,
           "weight": "Bolder",
           "color": "Accent",
@@ -716,12 +708,12 @@
           "targetWidth": "atLeast:standard",
           "data": [
             {
-              "x": "M • 27.5/32 (86%)",
-              "y": 86
+              "x": "M • 37.4/44 (85%)",
+              "y": 85
             },
             {
-              "x": "L • 7.2/10 (72%)",
-              "y": 72
+              "x": "L • 12.6/16 (78.8%)",
+              "y": 78.8
             }
           ],
           "fallback": {
@@ -750,7 +742,7 @@
                 },
                 {
                   "type": "TextBlock",
-                  "text": "8 ทีม • Complete 1,800",
+                  "text": "11 ทีม • Complete 2,280",
                   "wrap": true,
                   "size": "Small",
                   "isSubtle": true,
@@ -764,7 +756,7 @@
               "items": [
                 {
                   "type": "TextBlock",
-                  "text": "27.5 / 32",
+                  "text": "37.4 / 44",
                   "size": "Small",
                   "weight": "Bolder",
                   "horizontalAlignment": "Right"
@@ -777,7 +769,7 @@
               "items": [
                 {
                   "type": "TextBlock",
-                  "text": "86%",
+                  "text": "85%",
                   "size": "Small",
                   "weight": "Bolder",
                   "color": "Good",
@@ -805,7 +797,7 @@
                 },
                 {
                   "type": "TextBlock",
-                  "text": "5 ทีม • Complete 900",
+                  "text": "8 ทีม • Complete 1,620",
                   "wrap": true,
                   "size": "Small",
                   "isSubtle": true,
@@ -819,7 +811,7 @@
               "items": [
                 {
                   "type": "TextBlock",
-                  "text": "7.2 / 10",
+                  "text": "12.6 / 16",
                   "size": "Small",
                   "weight": "Bolder",
                   "horizontalAlignment": "Right"
@@ -832,7 +824,7 @@
               "items": [
                 {
                   "type": "TextBlock",
-                  "text": "72%",
+                  "text": "78.8%",
                   "size": "Small",
                   "weight": "Bolder",
                   "color": "Warning",
@@ -849,7 +841,7 @@
       "items": [
         {
           "type": "TextBlock",
-          "text": "👤 ③ ราย User — Completed job/day เทียบ target ของกลุ่ม",
+          "text": "👤 ราย User — Completed job/day เทียบ target ของกลุ่ม",
           "wrap": true,
           "weight": "Bolder",
           "color": "Accent",
@@ -865,7 +857,7 @@
         },
         {
           "type": "TextBlock",
-          "text": "👥 แสดง 11/11 คน (✅ มีผลงาน 10/10 • ⚪ ยังไม่มีผลงาน 1/1)",
+          "text": "👥 แสดง 19/19 คน (✅ มีผลงาน 14/14 • ⚪ ยังไม่มีผลงาน 5/5)",
           "wrap": true,
           "size": "Small",
           "isSubtle": true,
@@ -879,44 +871,44 @@
           "targetWidth": "atLeast:standard",
           "data": [
             {
-              "x": "สมชาย 1 • 0/4 (0%)",
-              "y": 0
+              "x": "อนุชา ฑ. • 4.44/4 (111%)",
+              "y": 111
             },
             {
-              "x": "สมชาย 10 • 0/2 (0%)",
-              "y": 0
+              "x": "อรทัย ช. • 2.22/2 (111%)",
+              "y": 111
             },
             {
-              "x": "สมชาย 2 • 0/2 (0%)",
-              "y": 0
+              "x": "ธนวัฒน์ ฉ. • 4/4 (100%)",
+              "y": 100
             },
             {
-              "x": "สมชาย 3 • 0/4 (0%)",
-              "y": 0
+              "x": "นภัสสร ฐ. • 2/2 (100%)",
+              "y": 100
             },
             {
-              "x": "สมชาย 4 • 0/2 (0%)",
-              "y": 0
+              "x": "วราภรณ์ จ. • 1.78/2 (89%)",
+              "y": 89
             },
             {
-              "x": "สมชาย 5 • 0/4 (0%)",
-              "y": 0
+              "x": "ศุภชัย ฏ. • 3.56/4 (89%)",
+              "y": 89
             },
             {
-              "x": "สมชาย 6 • 0/2 (0%)",
-              "y": 0
+              "x": "ปิยะ ง. • 3.12/4 (78%)",
+              "y": 78
             },
             {
-              "x": "สมชาย 7 • 0/4 (0%)",
-              "y": 0
+              "x": "เมธาวี ฎ. • 1.56/2 (78%)",
+              "y": 78
             },
             {
-              "x": "สมชาย 8 • 0/2 (0%)",
-              "y": 0
+              "x": "ชัยวัฒน์ ญ. • 2.68/4 (67%)",
+              "y": 67
             },
             {
-              "x": "สมชาย 9 • 0/4 (0%)",
-              "y": 0
+              "x": "ณัฐพงษ์ ค. • 1.34/2 (67%)",
+              "y": 67
             }
           ],
           "fallback": {
@@ -938,14 +930,14 @@
               "items": [
                 {
                   "type": "TextBlock",
-                  "text": "🔴 สมชาย 1",
+                  "text": "🟢 อนุชา ฑ.",
                   "wrap": true,
                   "size": "Small",
                   "weight": "Bolder"
                 },
                 {
                   "type": "TextBlock",
-                  "text": "(M) ✓41 ⧗3 • Working 0 วัน",
+                  "text": "(M) ✓79 ⧗1 • Working 19 วัน",
                   "wrap": true,
                   "size": "Small",
                   "isSubtle": true,
@@ -959,7 +951,7 @@
               "items": [
                 {
                   "type": "TextBlock",
-                  "text": "0 / 4",
+                  "text": "4.44 / 4",
                   "size": "Small",
                   "weight": "Bolder",
                   "horizontalAlignment": "Right"
@@ -972,10 +964,10 @@
               "items": [
                 {
                   "type": "TextBlock",
-                  "text": "0%",
+                  "text": "111%",
                   "size": "Small",
                   "weight": "Bolder",
-                  "color": "Attention",
+                  "color": "Good",
                   "horizontalAlignment": "Right"
                 }
               ]
@@ -993,14 +985,14 @@
               "items": [
                 {
                   "type": "TextBlock",
-                  "text": "🔴 สมชาย 10",
+                  "text": "🟢 อรทัย ช.",
                   "wrap": true,
                   "size": "Small",
                   "weight": "Bolder"
                 },
                 {
                   "type": "TextBlock",
-                  "text": "(L) ✓50 ⧗3 • Working 0 วัน",
+                  "text": "(L) ✓58 ⧗2 • Working 18 วัน",
                   "wrap": true,
                   "size": "Small",
                   "isSubtle": true,
@@ -1014,7 +1006,7 @@
               "items": [
                 {
                   "type": "TextBlock",
-                  "text": "0 / 2",
+                  "text": "2.22 / 2",
                   "size": "Small",
                   "weight": "Bolder",
                   "horizontalAlignment": "Right"
@@ -1027,10 +1019,10 @@
               "items": [
                 {
                   "type": "TextBlock",
-                  "text": "0%",
+                  "text": "111%",
                   "size": "Small",
                   "weight": "Bolder",
-                  "color": "Attention",
+                  "color": "Good",
                   "horizontalAlignment": "Right"
                 }
               ]
@@ -1048,14 +1040,14 @@
               "items": [
                 {
                   "type": "TextBlock",
-                  "text": "🔴 สมชาย 2",
+                  "text": "🟢 ธนวัฒน์ ฉ.",
                   "wrap": true,
                   "size": "Small",
                   "weight": "Bolder"
                 },
                 {
                   "type": "TextBlock",
-                  "text": "(L) ✓42 ⧗3 • Working 0 วัน",
+                  "text": "(M) ✓55 ⧗1 • Working 23 วัน",
                   "wrap": true,
                   "size": "Small",
                   "isSubtle": true,
@@ -1069,7 +1061,7 @@
               "items": [
                 {
                   "type": "TextBlock",
-                  "text": "0 / 2",
+                  "text": "4 / 4",
                   "size": "Small",
                   "weight": "Bolder",
                   "horizontalAlignment": "Right"
@@ -1082,10 +1074,10 @@
               "items": [
                 {
                   "type": "TextBlock",
-                  "text": "0%",
+                  "text": "100%",
                   "size": "Small",
                   "weight": "Bolder",
-                  "color": "Attention",
+                  "color": "Good",
                   "horizontalAlignment": "Right"
                 }
               ]
@@ -1103,14 +1095,14 @@
               "items": [
                 {
                   "type": "TextBlock",
-                  "text": "🔴 สมชาย 3",
+                  "text": "🟢 นภัสสร ฐ.",
                   "wrap": true,
                   "size": "Small",
                   "weight": "Bolder"
                 },
                 {
                   "type": "TextBlock",
-                  "text": "(M) ✓43 ⧗3 • Working 0 วัน",
+                  "text": "(L) ✓76 ⧗0 • Working 18 วัน",
                   "wrap": true,
                   "size": "Small",
                   "isSubtle": true,
@@ -1124,7 +1116,7 @@
               "items": [
                 {
                   "type": "TextBlock",
-                  "text": "0 / 4",
+                  "text": "2 / 2",
                   "size": "Small",
                   "weight": "Bolder",
                   "horizontalAlignment": "Right"
@@ -1137,10 +1129,10 @@
               "items": [
                 {
                   "type": "TextBlock",
-                  "text": "0%",
+                  "text": "100%",
                   "size": "Small",
                   "weight": "Bolder",
-                  "color": "Attention",
+                  "color": "Good",
                   "horizontalAlignment": "Right"
                 }
               ]
@@ -1158,14 +1150,14 @@
               "items": [
                 {
                   "type": "TextBlock",
-                  "text": "🔴 สมชาย 4",
+                  "text": "🟢 วราภรณ์ จ.",
                   "wrap": true,
                   "size": "Small",
                   "weight": "Bolder"
                 },
                 {
                   "type": "TextBlock",
-                  "text": "(L) ✓44 ⧗3 • Working 0 วัน",
+                  "text": "(L) ✓52 ⧗0 • Working 22 วัน",
                   "wrap": true,
                   "size": "Small",
                   "isSubtle": true,
@@ -1179,7 +1171,7 @@
               "items": [
                 {
                   "type": "TextBlock",
-                  "text": "0 / 2",
+                  "text": "1.78 / 2",
                   "size": "Small",
                   "weight": "Bolder",
                   "horizontalAlignment": "Right"
@@ -1192,10 +1184,10 @@
               "items": [
                 {
                   "type": "TextBlock",
-                  "text": "0%",
+                  "text": "89%",
                   "size": "Small",
                   "weight": "Bolder",
-                  "color": "Attention",
+                  "color": "Good",
                   "horizontalAlignment": "Right"
                 }
               ]
@@ -1213,14 +1205,14 @@
               "items": [
                 {
                   "type": "TextBlock",
-                  "text": "🔴 สมชาย 5",
+                  "text": "🟢 ศุภชัย ฏ.",
                   "wrap": true,
                   "size": "Small",
                   "weight": "Bolder"
                 },
                 {
                   "type": "TextBlock",
-                  "text": "(M) ✓45 ⧗3 • Working 0 วัน",
+                  "text": "(M) ✓73 ⧗3 • Working 23 วัน",
                   "wrap": true,
                   "size": "Small",
                   "isSubtle": true,
@@ -1234,7 +1226,7 @@
               "items": [
                 {
                   "type": "TextBlock",
-                  "text": "0 / 4",
+                  "text": "3.56 / 4",
                   "size": "Small",
                   "weight": "Bolder",
                   "horizontalAlignment": "Right"
@@ -1247,10 +1239,10 @@
               "items": [
                 {
                   "type": "TextBlock",
-                  "text": "0%",
+                  "text": "89%",
                   "size": "Small",
                   "weight": "Bolder",
-                  "color": "Attention",
+                  "color": "Good",
                   "horizontalAlignment": "Right"
                 }
               ]
@@ -1268,14 +1260,14 @@
               "items": [
                 {
                   "type": "TextBlock",
-                  "text": "🔴 สมชาย 6",
+                  "text": "🟡 ปิยะ ง.",
                   "wrap": true,
                   "size": "Small",
                   "weight": "Bolder"
                 },
                 {
                   "type": "TextBlock",
-                  "text": "(L) ✓46 ⧗3 • Working 0 วัน",
+                  "text": "(M) ✓49 ⧗3 • Working 21 วัน",
                   "wrap": true,
                   "size": "Small",
                   "isSubtle": true,
@@ -1289,7 +1281,7 @@
               "items": [
                 {
                   "type": "TextBlock",
-                  "text": "0 / 2",
+                  "text": "3.12 / 4",
                   "size": "Small",
                   "weight": "Bolder",
                   "horizontalAlignment": "Right"
@@ -1302,10 +1294,10 @@
               "items": [
                 {
                   "type": "TextBlock",
-                  "text": "0%",
+                  "text": "78%",
                   "size": "Small",
                   "weight": "Bolder",
-                  "color": "Attention",
+                  "color": "Warning",
                   "horizontalAlignment": "Right"
                 }
               ]
@@ -1323,14 +1315,14 @@
               "items": [
                 {
                   "type": "TextBlock",
-                  "text": "🔴 สมชาย 7",
+                  "text": "🟡 เมธาวี ฎ.",
                   "wrap": true,
                   "size": "Small",
                   "weight": "Bolder"
                 },
                 {
                   "type": "TextBlock",
-                  "text": "(M) ✓47 ⧗3 • Working 0 วัน",
+                  "text": "(L) ✓70 ⧗2 • Working 22 วัน",
                   "wrap": true,
                   "size": "Small",
                   "isSubtle": true,
@@ -1344,7 +1336,7 @@
               "items": [
                 {
                   "type": "TextBlock",
-                  "text": "0 / 4",
+                  "text": "1.56 / 2",
                   "size": "Small",
                   "weight": "Bolder",
                   "horizontalAlignment": "Right"
@@ -1357,10 +1349,10 @@
               "items": [
                 {
                   "type": "TextBlock",
-                  "text": "0%",
+                  "text": "78%",
                   "size": "Small",
                   "weight": "Bolder",
-                  "color": "Attention",
+                  "color": "Warning",
                   "horizontalAlignment": "Right"
                 }
               ]
@@ -1378,14 +1370,14 @@
               "items": [
                 {
                   "type": "TextBlock",
-                  "text": "🔴 สมชาย 8",
+                  "text": "🟡 ชัยวัฒน์ ญ.",
                   "wrap": true,
                   "size": "Small",
                   "weight": "Bolder"
                 },
                 {
                   "type": "TextBlock",
-                  "text": "(L) ✓48 ⧗3 • Working 0 วัน",
+                  "text": "(M) ✓67 ⧗1 • Working 21 วัน",
                   "wrap": true,
                   "size": "Small",
                   "isSubtle": true,
@@ -1399,7 +1391,7 @@
               "items": [
                 {
                   "type": "TextBlock",
-                  "text": "0 / 2",
+                  "text": "2.68 / 4",
                   "size": "Small",
                   "weight": "Bolder",
                   "horizontalAlignment": "Right"
@@ -1412,10 +1404,10 @@
               "items": [
                 {
                   "type": "TextBlock",
-                  "text": "0%",
+                  "text": "67%",
                   "size": "Small",
                   "weight": "Bolder",
-                  "color": "Attention",
+                  "color": "Warning",
                   "horizontalAlignment": "Right"
                 }
               ]
@@ -1423,69 +1415,22 @@
           ]
         },
         {
-          "type": "ColumnSet",
+          "type": "TextBlock",
+          "text": "🟡 ณัฐพงษ์ ค. (L) — 1.34/2 = 67% • ✓46 ⧗2\n\n🟡 พรทิพย์ ฌ. (L) — 1.12/2 = 56% • ✓64 ⧗0\n\n🟡 สุดารัตน์ ข. (M) — 2.24/4 = 56% • ✓43 ⧗1\n\n🔴 กิตติศักดิ์ ซ. (M) — 1.8/4 = 45% • ✓61 ⧗3\n\n🔴 สมชาย ก. (L) — 0.9/2 = 45% • ✓40 ⧗0",
+          "wrap": true,
+          "size": "Small",
           "separator": true,
-          "spacing": "Small",
-          "columns": [
-            {
-              "type": "Column",
-              "width": 48,
-              "items": [
-                {
-                  "type": "TextBlock",
-                  "text": "🔴 สมชาย 9",
-                  "wrap": true,
-                  "size": "Small",
-                  "weight": "Bolder"
-                },
-                {
-                  "type": "TextBlock",
-                  "text": "(M) ✓49 ⧗3 • Working 0 วัน",
-                  "wrap": true,
-                  "size": "Small",
-                  "isSubtle": true,
-                  "spacing": "None"
-                }
-              ]
-            },
-            {
-              "type": "Column",
-              "width": 27,
-              "items": [
-                {
-                  "type": "TextBlock",
-                  "text": "0 / 4",
-                  "size": "Small",
-                  "weight": "Bolder",
-                  "horizontalAlignment": "Right"
-                }
-              ]
-            },
-            {
-              "type": "Column",
-              "width": 25,
-              "items": [
-                {
-                  "type": "TextBlock",
-                  "text": "0%",
-                  "size": "Small",
-                  "weight": "Bolder",
-                  "color": "Attention",
-                  "horizontalAlignment": "Right"
-                }
-              ]
-            }
-          ]
+          "spacing": "Small"
         },
         {
           "type": "Container",
           "id": "idleUsers",
-          "isVisible": true,
+          "isVisible": false,
           "separator": true,
           "items": [
             {
               "type": "TextBlock",
-              "text": "⚪ ยังไม่มีผลงาน 1 คน (แสดง 1)",
+              "text": "⚪ ยังไม่มีผลงาน — แสดง 5/5 คน",
               "wrap": true,
               "size": "Small",
               "weight": "Bolder",
@@ -1493,7 +1438,7 @@
             },
             {
               "type": "TextBlock",
-              "text": "• สมชาย 11 (M) — target 4/วัน",
+              "text": "• กมลชนก ถ. (L) — target 2/วัน\n\n• จิราพร ฒ. (L) — target 2/วัน\n\n• สิริพร ด. (L) — target 2/วัน\n\n• ภาณุพงศ์ ณ. (M) — target 4/วัน\n\n• ยุทธนา ต. (M) — target 4/วัน",
               "wrap": true,
               "size": "Small",
               "color": "Attention",
@@ -1508,7 +1453,7 @@
       "items": [
         {
           "type": "TextBlock",
-          "text": "④ Team Day Time (OPT) — Remaining / Day Off / Working",
+          "text": "👤 Team Day Time (OPT) — Remaining / Day Off / Working",
           "wrap": true,
           "weight": "Bolder",
           "color": "Accent",
@@ -1524,18 +1469,18 @@
               "title": "Optimize (M)",
               "data": [
                 {
-                  "legend": "Remaining • 60 (33.3%)",
-                  "value": 60,
+                  "legend": "Remaining • 78 (28.7%)",
+                  "value": 78,
                   "color": "neutral"
                 },
                 {
-                  "legend": "Day Off • 24 (13.3%)",
-                  "value": 24,
+                  "legend": "Day Off • 26 (9.6%)",
+                  "value": 26,
                   "color": "warning"
                 },
                 {
-                  "legend": "Working • 96 (53.3%)",
-                  "value": 96,
+                  "legend": "Working • 168 (61.8%)",
+                  "value": 168,
                   "color": "good"
                 }
               ]
@@ -1544,18 +1489,18 @@
               "title": "Optimize (L)",
               "data": [
                 {
-                  "legend": "Remaining • 40 (33.3%)",
-                  "value": 40,
+                  "legend": "Remaining • 56 (28.6%)",
+                  "value": 56,
                   "color": "neutral"
                 },
                 {
-                  "legend": "Day Off • 16 (13.3%)",
-                  "value": 16,
+                  "legend": "Day Off • 19 (9.7%)",
+                  "value": 19,
                   "color": "warning"
                 },
                 {
-                  "legend": "Working • 64 (53.3%)",
-                  "value": 64,
+                  "legend": "Working • 121 (61.7%)",
+                  "value": 121,
                   "color": "good"
                 }
               ]
@@ -1593,7 +1538,7 @@
               "items": [
                 {
                   "type": "TextBlock",
-                  "text": "R 60",
+                  "text": "R 78",
                   "size": "Small",
                   "color": "Accent",
                   "horizontalAlignment": "Right"
@@ -1606,7 +1551,7 @@
               "items": [
                 {
                   "type": "TextBlock",
-                  "text": "Off 24",
+                  "text": "Off 26",
                   "size": "Small",
                   "color": "Warning",
                   "horizontalAlignment": "Right"
@@ -1619,7 +1564,7 @@
               "items": [
                 {
                   "type": "TextBlock",
-                  "text": "Work 96",
+                  "text": "Work 168",
                   "size": "Small",
                   "color": "Good",
                   "weight": "Bolder",
@@ -1653,7 +1598,7 @@
               "items": [
                 {
                   "type": "TextBlock",
-                  "text": "R 40",
+                  "text": "R 56",
                   "size": "Small",
                   "color": "Accent",
                   "horizontalAlignment": "Right"
@@ -1666,7 +1611,7 @@
               "items": [
                 {
                   "type": "TextBlock",
-                  "text": "Off 16",
+                  "text": "Off 19",
                   "size": "Small",
                   "color": "Warning",
                   "horizontalAlignment": "Right"
@@ -1679,7 +1624,7 @@
               "items": [
                 {
                   "type": "TextBlock",
-                  "text": "Work 64",
+                  "text": "Work 121",
                   "size": "Small",
                   "color": "Good",
                   "weight": "Bolder",
@@ -1697,14 +1642,14 @@
           "items": [
             {
               "type": "TextBlock",
-              "text": "👥 ราย User — R / Off / Working (แสดง 11/11 คน)",
+              "text": "👥 ราย User — R / Off / Working (แสดง 19/19 คน)",
               "wrap": true,
               "size": "Small",
               "weight": "Bolder"
             },
             {
               "type": "TextBlock",
-              "text": "🟢 สมชาย 10 (L) — 10 / 4 / 20\n\n🟢 สมชาย 5 (M) — 10 / 4 / 20\n\n🟢 สมชาย 4 (L) — 10 / 4 / 19\n\n🟢 สมชาย 9 (M) — 10 / 4 / 19\n\n🟢 สมชาย 3 (M) — 10 / 4 / 18\n\n🟢 สมชาย 8 (L) — 10 / 4 / 18\n\n🟢 สมชาย 2 (L) — 10 / 4 / 17\n\n🟢 สมชาย 7 (M) — 10 / 4 / 17\n\n🟢 สมชาย 1 (M) — 10 / 4 / 16\n\n🟢 สมชาย 11 (M) — 10 / 4 / 16\n\n🟢 สมชาย 6 (L) — 10 / 4 / 16",
+              "text": "🟢 ธนวัฒน์ ฉ. (M) — 8 / 2 / 19\n\n🟢 ยุทธนา ต. (M) — 6 / 2 / 19\n\n🟢 ศุภชัย ฏ. (M) — 7 / 2 / 19\n\n🟢 เมธาวี ฎ. (L) — 8 / 1 / 18\n\n🟢 วราภรณ์ จ. (L) — 4 / 1 / 18\n\n🟢 สิริพร ด. (L) — 7 / 1 / 18\n\n🟢 ชัยวัฒน์ ญ. (M) — 4 / 0 / 17\n\n🟢 ปิยะ ง. (M) — 5 / 0 / 17\n\n🟢 ภาณุพงศ์ ณ. (M) — 8 / 0 / 17\n\n🟢 จิราพร ฒ. (L) — 4 / 2 / 16\n\n🟢 ณัฐพงษ์ ค. (L) — 6 / 2 / 16\n\n🟢 พรทิพย์ ฌ. (L) — 5 / 2 / 16\n\n🟢 กิตติศักดิ์ ซ. (M) — 6 / 1 / 15\n\n🟢 สุดารัตน์ ข. (M) — 7 / 1 / 15\n\n🟢 อนุชา ฑ. (M) — 5 / 1 / 15\n\n🟢 กมลชนก ถ. (L) — 5 / 0 / 14\n\n🟢 นภัสสร ฐ. (L) — 6 / 0 / 14\n\n🟢 สมชาย ก. (L) — 8 / 0 / 14\n\n🟢 อรทัย ช. (L) — 7 / 0 / 14",
               "wrap": true,
               "size": "Small",
               "spacing": "None"
@@ -1726,14 +1671,14 @@
   "actions": [
     {
       "type": "Action.ToggleVisibility",
-      "title": "👥 ซ่อน/แสดง User ไม่มีผลงาน",
+      "title": "⚪ ซ่อน/แสดง User ไม่มีผลงาน (5 คน)",
       "targetElements": [
         "idleUsers"
       ]
     },
     {
       "type": "Action.ToggleVisibility",
-      "title": "📅 Day Time ราย User",
+      "title": "📅 ซ่อน/แสดง Day Time ราย User (19 คน)",
       "targetElements": [
         "dayUsers"
       ]
