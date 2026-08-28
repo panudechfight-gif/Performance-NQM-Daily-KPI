@@ -8,6 +8,21 @@
 *
 * สคริปต์สร้าง Adaptive Card JSON สำเร็จรูปและคืนเป็น string ให้ Power Automate โดยตรง.
 * Flow ใช้เพียง Recurrence → Run_script → Post Adaptive Card.
+*
+* สีแท่งกราฟ Chart.HorizontalBar
+*   - Group / User : ไล่ระดับตาม % Progress 🟢 good ≥ SLA (ค่าเริ่มต้น 80%) • 🟡 warning 50–79% • 🔴 attention < 50%
+*   - Zone         : แยกสี "ตาม Zone" เท่านั้น ไม่อ้างอิง SLA (ZONE_CHART_COLORS หมุนตามลำดับ Zone)
+*   - คำอธิบายเกณฑ์สี (legend) แสดงจุดเดียวในบรรทัด SLA ของ KPI Overview
+*
+* การแสดงราย User
+*   - แสดงครบทุกคนเป็นค่าเริ่มต้น ทั้ง ✅ มีผลงาน / ⚪ ไม่มีผลงาน / 📅 Day Time ราย User
+*   - "⚪ User ไม่มีผลงาน" และ "📅 Day Time ราย User" ซ่อนไว้ใต้ปุ่ม Action.ToggleVisibility ท้ายการ์ด
+*   - maxActiveUsers / maxIdleUsers / maxDayUsers = จำนวนขั้นต่ำที่ต้องคงไว้เมื่อการ์ดใหญ่เกินลิมิต Teams
+*     (ไม่ใช่เพดานอีกต่อไป — ใส่ 0 หรือค่าว่างจะใช้ค่าเริ่มต้น 16 / 8 / 12)
+*
+* คุณภาพข้อมูล (Formula Error #REF!/#NAME? ฯลฯ)
+*   - ยังคงตรวจนับและเก็บเป็น warnings/quality ไว้ตามเดิมเพื่อไม่ให้เสียโครงสร้างระบบ
+*   - แต่ "ไม่แสดง" เป็นแถบแจ้งเตือนบนการ์ดอีกต่อไป เพื่อเพิ่มพื้นที่ให้เนื้อหาการ์ดหลัก
 */
 
 type CellValue = string | number | boolean;
@@ -135,6 +150,7 @@ interface DonutPoint {
 interface XYPoint {
     x: string;
     y: number;
+    color: string;
 }
 
 interface DayChartPoint {
@@ -259,14 +275,15 @@ function main(
         .slice()
         .sort((a, b) => b.workingDay - a.workingDay || a.user.localeCompare(b.user));
 
-    // ต้องการแสดงราย User มากกว่า 10 คน: ค่าว่างหรือ 0–10 จาก Flow จะใช้ค่าเริ่มต้น 30 คน
-    const activeLimit = clampLimit(maxActiveUsers, 30, 11, 40);
-    const idleLimit = clampLimit(maxIdleUsers, 12, 1, 20);
-    // Day Time ราย User: แสดงครบทุกคนเสมอ ส่วน maxDayUsers ใช้เป็น "จำนวนขั้นต่ำที่ต้องคงไว้"
-    // เมื่อการ์ดใหญ่เกินลิมิตของ Teams เท่านั้น (ไม่ต้องแก้พารามิเตอร์เดิมใน Flow)
-    const dayFloor = clampLimit(maxDayUsers, 12, 1, 60);
-    const usersActive = activeAll.slice(0, activeLimit);
-    const usersIdle = idleAll.slice(0, idleLimit);
+    // แสดง User ครบทุกคนเป็นค่าเริ่มต้น (ทั้งกลุ่มมีผลงาน / ไม่มีผลงาน / Day Time ราย User)
+    // พารามิเตอร์ maxActiveUsers, maxIdleUsers, maxDayUsers จาก Flow ไม่ตัดคนออกอีกต่อไป
+    // แต่ใช้เป็น "จำนวนขั้นต่ำที่ต้องคงไว้" เมื่อการ์ดใหญ่เกินลิมิตของ Teams เท่านั้น
+    // (ไม่ต้องแก้พารามิเตอร์เดิมใน Flow — ค่าว่างหรือ 0 จะใช้ค่าเริ่มต้นด้านล่าง)
+    const activeFloor = clampLimit(maxActiveUsers, 16, 1, 200);
+    const idleFloor = clampLimit(maxIdleUsers, 8, 1, 200);
+    const dayFloor = clampLimit(maxDayUsers, 12, 1, 200);
+    const usersActive = activeAll.slice();
+    const usersIdle = idleAll.slice();
     const dayUsers = daySorted.slice();
 
     const formulaErrorCount = countFormulaErrors(summary);
@@ -285,9 +302,10 @@ function main(
     const data: CardData = {
         showContent: hasData,
         showEmptyState: !hasData,
+        // เก็บสถานะ/ข้อความคุณภาพข้อมูลไว้ตามเดิม (ไม่ทำลายโครงสร้าง) แต่ไม่ใช้เพื่อแสดงแถบแจ้งเตือนบนการ์ดอีกต่อไป
         showWarning: warnings.length > 0,
         meta: {
-            title: "📡 3BB OSP Improvement — Daily KPI",
+            title: "📊Performance NQM — Daily KPI📊",
             dataSet: "Optimize Hiring & MA (OPT)",
             reportDate,
             runAt,
@@ -321,17 +339,20 @@ function main(
         dayUsers,
         charts: {
             overview: buildOverviewChart(kpi),
-            zones: zones.map((item) => ({
+            zones: zones.map((item, index) => ({
                 x: barChartLabel(item.zone, item.completeText, item.pctCompleteText, 16),
-                y: item.pctComplete
+                y: item.pctComplete,
+                color: zoneChartColor(index)
             })),
             groups: groups.map((item) => ({
                 x: barChartLabel(item.shortGroup, item.jobPerDayText + "/" + item.capacityText, item.pctCompleteText, 12),
-                y: item.pctComplete
+                y: item.pctComplete,
+                color: chartColorForPercent(item.pctComplete, slaTarget)
             })),
             users: usersActive.slice(0, USER_CHART_POINTS).map((item) => ({
                 x: barChartLabel(item.user, item.jobPerDayText + "/" + item.targetText, item.pctCompleteText, 14),
-                y: item.pctComplete
+                y: item.pctComplete,
+                color: chartColorForPercent(item.pctComplete, slaTarget)
             })),
             dayTime: dayGroups.map((item) => ({
                 title: item.title,
@@ -342,7 +363,7 @@ function main(
         }
     };
 
-    return buildAdaptiveCardJson(data, dayFloor);
+    return buildAdaptiveCardJson(data, activeFloor, idleFloor, dayFloor);
 }
 
 function readTable(table: ExcelScript.Table): TableData {
@@ -658,6 +679,38 @@ function stateForPercent(value: number, goodAt: number, warningAt: number): { ic
     return { icon: "🔴", color: "Attention" };
 }
 
+/**
+* สีของแท่งกราฟ Chart.HorizontalBar ไล่ระดับตาม % Progress
+*   🟢 good      = >= goodAt (ค่าเริ่มต้น 80% หรือค่า SLA จาก PA_Summary!B8)
+*   🟡 warning   = 50% ถึงต่ำกว่า goodAt
+*   🔴 attention = < 50%
+*/
+function chartColorForPercent(value: number, goodAt: number): string {
+    const greenAt = goodAt > 0 ? goodAt : CHART_GOOD_AT;
+    const yellowAt = Math.min(CHART_WARNING_AT, greenAt);
+    if (value >= greenAt) return "good";
+    if (value >= yellowAt) return "warning";
+    return "attention";
+}
+
+/**
+* สีแท่งกราฟ "Overview by Zone" — แยกสีตาม Zone เท่านั้น (ไม่ผูกกับ SLA / % Complete)
+* หมุนสีตามลำดับ Zone ในตาราง tbl_Zone จึงได้สีคงที่และไม่ซ้ำกันสูงสุด 10 Zone
+* หาก Teams เวอร์ชันเก่าไม่รองรับชุดสี categorical* ให้เปลี่ยนค่าใน ZONE_CHART_COLORS (ดูหมายเหตุท้ายไฟล์)
+*/
+function zoneChartColor(index: number): string {
+    const palette = ZONE_CHART_COLORS;
+    const position = index % palette.length;
+    return palette[position < 0 ? position + palette.length : position];
+}
+
+function chartLegendText(goodAt: number): string {
+    const greenAt = goodAt > 0 ? goodAt : CHART_GOOD_AT;
+    const yellowAt = Math.min(CHART_WARNING_AT, greenAt);
+    if (greenAt <= yellowAt) return "🟢 ≥ " + formatPct(greenAt) + " • 🔴 < " + formatPct(greenAt);
+    return "🟢 ≥ " + formatPct(greenAt) + " • 🟡 " + formatPct(yellowAt).replace("%", "") + "–" + formatPct(greenAt - 1) + " • 🔴 < " + formatPct(yellowAt);
+}
+
 function normalizeKey(value: string): string {
     return cleanText(value).toLowerCase().replace(/[^a-z0-9ก-๙]/g, "");
 }
@@ -723,46 +776,98 @@ function barChartLabel(label: string, valueText: string, pctText: string, maxLab
 
 /* ==================== DIRECT ADAPTIVE CARD BUILDER ==================== */
 
-function buildAdaptiveCardJson(data: CardData, dayFloor: number): string {
+/**
+* สร้าง JSON ของการ์ดโดยพยายาม "แสดง User ครบทุกคน" ให้ได้มากที่สุด
+* ลำดับความพยายาม
+*   1) แถวการ์ดเต็มทุกคน (สวยที่สุด)
+*   2) แถวการ์ดเต็มเท่าที่ขนาดการ์ดรับไหว (หาจำนวนสูงสุดด้วย binary search)
+*      ส่วนคนที่เหลือแสดงเป็นรายการข้อความ → ยังครบทุกคนเหมือนเดิม
+*   3) ถ้ายังใหญ่เกิน ค่อย ๆ ลดจำนวนคนทีละ ~10% โดยตัดกลุ่ม "มีผลงาน" ก่อน
+*      ตามด้วย "ไม่มีผลงาน" และตัด Day Time ราย User เป็นลำดับสุดท้าย
+*   4) ถ้ายังไม่พอดีจริง ๆ จึงส่งการ์ดแบบย่อ (buildCompactCard)
+*/
+function buildAdaptiveCardJson(data: CardData, activeFloor: number, idleFloor: number, dayFloor: number): string {
     const activeOriginal = data.usersActive.slice();
     const idleOriginal = data.usersIdle.slice();
     const dayOriginal = data.dayUsers.slice();
     const activeTotal = activeOriginal.length;
     const idleTotal = idleOriginal.length;
     const dayTotal = dayOriginal.length;
-    // ระดับการย่อการ์ด [active, idle, dayTime, ใช้รายการแบบข้อความ]
-    // ตัดรายชื่อ User ที่มีผลงานก่อน และคง Day Time ราย User ให้ครบทุกคนไว้ให้นานที่สุด
-    // ถ้ายังใหญ่เกินไป จะเปลี่ยนรายชื่อ User เป็นรายการข้อความ (ประหยัดกว่าเดิมราว 5 เท่า) ก่อนตัดคนออก
-    const tiers = [
-        [activeTotal, idleTotal, dayTotal, 0],
-        [Math.min(activeTotal, 24), idleTotal, dayTotal, 0],
-        [Math.min(activeTotal, 18), Math.min(idleTotal, 12), dayTotal, 0],
-        [activeTotal, idleTotal, dayTotal, 1],
-        [Math.min(activeTotal, 24), Math.min(idleTotal, 12), dayTotal, 1],
-        [16, 8, Math.max(dayFloor, 20), 1],
-        [12, 5, dayFloor, 1]
-    ];
+    const minActive = Math.min(activeFloor, activeTotal);
+    const minIdle = Math.min(idleFloor, idleTotal);
+    const minDay = Math.min(dayFloor, dayTotal);
 
-    let finalJson = "";
-    for (let index = 0; index < tiers.length; index += 1) {
-        data.usersActive = activeOriginal.slice(0, tiers[index][0]);
-        data.usersIdle = idleOriginal.slice(0, tiers[index][1]);
-        data.dayUsers = dayOriginal.slice(0, tiers[index][2]);
-        data.counts.activeShown = data.usersActive.length;
-        data.counts.idleShown = data.usersIdle.length;
-        data.counts.dayUsersShown = data.dayUsers.length;
-        data.charts.users = data.usersActive.slice(0, USER_CHART_POINTS).map((item) => ({
-            x: barChartLabel(item.user, item.jobPerDayText + "/" + item.targetText, item.pctCompleteText, 14),
-            y: item.pctComplete
-        }));
-        finalJson = JSON.stringify(buildAdaptiveCard(data, tiers[index][3] === 1));
-        if (payloadByteLength(finalJson) <= MAX_TEAMS_PAYLOAD_BYTES) return finalJson;
+    let json = renderCard(data, activeOriginal, idleOriginal, dayOriginal, activeTotal, idleTotal, dayTotal, activeTotal);
+    if (fitsTeams(json)) return json;
+
+    // หาจำนวน "แถวการ์ดเต็ม" ที่มากที่สุดที่ยังส่งเข้า Teams ได้ โดยยังแสดง User ครบทุกคน
+    let best = "";
+    let low = 0;
+    let high = activeTotal - 1;
+    while (low <= high) {
+        const middle = Math.floor((low + high) / 2);
+        json = renderCard(data, activeOriginal, idleOriginal, dayOriginal, activeTotal, idleTotal, dayTotal, middle);
+        if (fitsTeams(json)) {
+            best = json;
+            low = middle + 1;
+        } else {
+            high = middle - 1;
+        }
+    }
+    if (best !== "") return best;
+
+    // ยังใหญ่เกินไปแม้ใช้รายการข้อความล้วน → เริ่มลดจำนวนคนทีละขั้น
+    let activeCount = activeTotal;
+    let idleCount = idleTotal;
+    let dayCount = dayTotal;
+    for (let step = 0; step < MAX_SHRINK_STEPS; step += 1) {
+        if (activeCount > minActive) activeCount = shrinkCount(activeCount, minActive);
+        else if (idleCount > minIdle) idleCount = shrinkCount(idleCount, minIdle);
+        else if (dayCount > minDay) dayCount = shrinkCount(dayCount, minDay);
+        else break;
+        json = renderCard(data, activeOriginal, idleOriginal, dayOriginal, activeCount, idleCount, dayCount, 0);
+        if (fitsTeams(json)) return json;
     }
 
     return JSON.stringify(buildCompactCard(data));
 }
 
-function buildAdaptiveCard(data: CardData, compactUserRows: boolean): object {
+/** วาดการ์ดตามจำนวนแถวที่กำหนด พร้อมอัปเดตตัวเลข "แสดง x/y" และกราฟ Top User ให้ตรงกัน */
+function renderCard(
+    data: CardData,
+    activeAll: UserData[],
+    idleAll: UserData[],
+    dayAll: DayUserData[],
+    activeCount: number,
+    idleCount: number,
+    dayCount: number,
+    fullRowCount: number
+): string {
+    data.usersActive = activeAll.slice(0, activeCount);
+    data.usersIdle = idleAll.slice(0, idleCount);
+    data.dayUsers = dayAll.slice(0, dayCount);
+    data.counts.activeShown = data.usersActive.length;
+    data.counts.idleShown = data.usersIdle.length;
+    data.counts.dayUsersShown = data.dayUsers.length;
+    data.charts.users = data.usersActive.slice(0, USER_CHART_POINTS).map((item) => ({
+        x: barChartLabel(item.user, item.jobPerDayText + "/" + item.targetText, item.pctCompleteText, 14),
+        y: item.pctComplete,
+        color: chartColorForPercent(item.pctComplete, data.meta.slaTarget)
+    }));
+    return JSON.stringify(buildAdaptiveCard(data, fullRowCount));
+}
+
+function fitsTeams(json: string): boolean {
+    return payloadByteLength(json) <= MAX_TEAMS_PAYLOAD_BYTES;
+}
+
+/** ลดจำนวนแถวลงราว 10% ต่อรอบ (อย่างน้อยรอบละ 2 แถว) แต่ไม่ต่ำกว่าจำนวนขั้นต่ำ */
+function shrinkCount(current: number, minimum: number): number {
+    const step = Math.max(2, Math.round(current * 0.1));
+    return Math.max(minimum, current - step);
+}
+
+function buildAdaptiveCard(data: CardData, fullRowCount: number): object {
     const body: object[] = [];
     body.push({
         type: "Container",
@@ -771,26 +876,18 @@ function buildAdaptiveCard(data: CardData, compactUserRows: boolean): object {
         items: [{
             type: "ColumnSet",
             columns: [
-                cardColumn("auto", [cardText("📡", { size: "ExtraLarge", spacing: "None" })]),
+                cardColumn("auto", [cardText("🛠️", { size: "ExtraLarge", spacing: "None" })]),
                 cardColumn("stretch", [
                     cardText(data.meta.title, { size: "Large", weight: "Bolder", spacing: "None" }),
-                    cardText(data.meta.dataSet + " • รอบข้อมูล " + data.meta.reportDate + " • " + data.meta.windowDays + " วัน", { size: "Small", isSubtle: true, spacing: "None" }),
+                    cardText(data.meta.dataSet + " • Data " + data.meta.reportDate , { size: "Small", isSubtle: true, spacing: "None" }),
                 ])
             ]
         }]
     });
 
-    if (data.showWarning) {
-        body.push({
-            type: "Container",
-            style: "attention",
-            bleed: true,
-            items: [
-                cardText(data.quality.title, { weight: "Bolder", color: "Attention" }),
-                cardText(data.quality.message, { size: "Small", spacing: "Small" })
-            ]
-        });
-    }
+    // หมายเหตุ: เดิมมีแถบแจ้งเตือน Error (Formula #REF!/#NAME? ฯลฯ) แสดงตรงนี้เมื่อ data.showWarning เป็น true
+    // ตัดออกตามคำขอ เพื่อเพิ่มพื้นที่ให้เนื้อหาการ์ดหลัก — data.quality / data.showWarning ยังคงคำนวณไว้ครบ
+    // เผื่อกลับมาใช้งานในอนาคต ไม่กระทบการทำงานของฟังก์ชันอื่น
 
     if (data.showEmptyState) {
         body.push({
@@ -809,78 +906,81 @@ function buildAdaptiveCard(data: CardData, compactUserRows: boolean): object {
         appendKpi(body, data);
         appendZones(body, data);
         appendGroups(body, data);
-        appendUsers(body, data, compactUserRows);
+        appendUsers(body, data, fullRowCount);
         appendDayTime(body, data);
     }
-
-    body.push(cardText("🔗 Source of information • PA_Summary", { size: "Small", isSubtle: true, separator: true, spacing: "Medium" }));
 
     return {
         $schema: "https://adaptivecards.io/schemas/adaptive-card.json",
         type: "AdaptiveCard",
         version: "1.5",
-        fallbackText: "รายงาน KPI 3BB OSP Improvement — กรุณาเปิดด้วย Microsoft Teams เวอร์ชันล่าสุด",
+        fallbackText: "รายงาน Performance NQM — Daily KPI — กรุณาเปิดด้วย Microsoft Teams เวอร์ชันล่าสุด",
         msteams: { width: "Full" },
         body,
         actions: [
-            { type: "Action.ToggleVisibility", title: "👥 ซ่อน/แสดง User ไม่มีผลงาน", targetElements: ["idleUsers"] },
-            { type: "Action.ToggleVisibility", title: "📅 Day Time ราย User", targetElements: ["dayUsers"] }
+            {
+                type: "Action.ToggleVisibility",
+                title: "⬆️ Hide/Show User ไม่มีผลงาน (" + data.counts.idleShown + " คน)",
+                targetElements: ["idleUsers"]
+            },
+            {
+                type: "Action.ToggleVisibility",
+                title: "⬆️ Hide/Show Day Time ราย User (" + data.counts.dayUsersShown + " คน)",
+                targetElements: ["dayUsers"]
+            }
         ]
     };
 }
 
 function appendKpi(body: object[], data: CardData): void {
-    const overviewLegend = data.charts.overview.map((item) => item.legend).join("   ");
     body.push({
         type: "Container",
         items: [
-            cardText("📊 ① KPI ภาพรวม", { weight: "Bolder", color: "Accent", size: "Medium" }),
+            cardText("⚙️KPI Overview", { weight: "Bolder", color: "Accent", size: "Medium" }),
             {
                 type: "ColumnSet",
                 targetWidth: "atLeast:standard",
                 columns: [
-                    metricColumn("📦 งานทั้งหมด", data.kpi.totalJobText, "Default"),
+                    metricColumn("📦 Total Job", data.kpi.totalJobText, "Default"),
                     metricColumn("✅ Completed", data.kpi.completeJobText, "Good"),
                     metricColumn("⏳ In progress", data.kpi.inProgressText, "Warning"),
-                    metricColumn("🆕 งานเข้าใหม่", data.kpi.newEntry14dText, "Accent"),
-                    metricColumn("🎯 อัตราสำเร็จ", data.kpi.pctCompleteText, "Accent")
+                    metricColumn("📈 Progress", data.kpi.pctCompleteText, "Accent"),
+                    metricColumn("🆕 New task", data.kpi.newEntry14dText, "Accent")
                 ]
             },
             {
                 type: "Container",
                 targetWidth: "atMost:narrow",
                 items: [
-                    { type: "ColumnSet", columns: [metricColumn("📦 งานทั้งหมด", data.kpi.totalJobText, "Default"), metricColumn("✅ Completed", data.kpi.completeJobText, "Good")] },
-                    { type: "ColumnSet", columns: [metricColumn("⏳ In progress", data.kpi.inProgressText, "Warning"), metricColumn("🆕 งานเข้าใหม่", data.kpi.newEntry14dText, "Accent")] },
-                    { type: "ColumnSet", columns: [metricColumn("🎯 อัตราสำเร็จ", data.kpi.pctCompleteText, "Accent"), metricColumn("👷 ทีมทั้งหมด", formatInt(data.counts.teamsTotal), "Default")] }
+                    { type: "ColumnSet", columns: [metricColumn("📦 TotalJob", data.kpi.totalJobText, "Default"), metricColumn("✅ Completed", data.kpi.completeJobText, "Good")] },
+                    { type: "ColumnSet", columns: [metricColumn("⏳ In progress", data.kpi.inProgressText, "Warning"), metricColumn("🆕 New task", data.kpi.newEntry14dText, "Accent")] },
+                    { type: "ColumnSet", columns: [metricColumn("📈 Progress", data.kpi.pctCompleteText, "Accent"), metricColumn("👷 ทีมทั้งหมด", formatInt(data.counts.teamsTotal), "Default")] }
                 ]
             },
-            cardText("🆕 งานเข้าใหม่ = 14 วันล่าสุด • 👷 ทีมทั้งหมด " + formatInt(data.counts.teamsTotal) + " ทีม • 🎯 SLA ≥ " + data.meta.slaTarget + "%", { size: "Small", isSubtle: true, spacing: "Small" }),
-            cardText("🥧 สัดส่วนสถานะงาน — " + overviewLegend, { size: "Small", isSubtle: true, spacing: "Small" })
+	    cardText("👷 ทีมทั้งหมด " + formatInt(data.counts.teamsTotal) + " ทีม • 🎯 SLA ≥ " + data.meta.slaTarget + "% • [" + chartLegendText(data.meta.slaTarget) + "] • 🆕 New task : Last 14 days", { size: "Small", isSubtle: true, spacing: "Small" }),
         ]
     });
 }
 
 function appendZones(body: object[], data: CardData): void {
     const rows: object[] = [
-        cardText("② ภาพรวมตามโซน (Local Base)", { weight: "Bolder", color: "Accent", separator: true, spacing: "Medium" }),
+        cardText("📍Overview by Zone ", { weight: "Bolder", color: "Accent", separator: true, spacing: "Medium"}),
         {
             type: "Chart.HorizontalBar",
-            title: "% Complete ตามโซน",
+            title: "% Complete ตามZone",
             xAxisTitle: "% Complete",
-            colorSet: "categorical",
             targetWidth: "atLeast:standard",
             data: data.charts.zones,
-            fallback: cardText("ดูรายละเอียดตามโซนด้านล่าง", { size: "Small", isSubtle: true })
+            fallback: cardText("ดูรายละเอียดตามZoneด้านล่าง", { size: "Small", isSubtle: true })
         },
         {
             type: "ColumnSet",
             separator: true,
             spacing: "Small",
             columns: [
-                cardColumn(38, [cardText("โซน", { size: "Small", weight: "Bolder", isSubtle: true })]),
-                cardColumn(20, [cardText("ทั้งหมด", { size: "Small", weight: "Bolder", isSubtle: true, horizontalAlignment: "Right" })]),
-                cardColumn(20, [cardText("เสร็จ", { size: "Small", weight: "Bolder", isSubtle: true, horizontalAlignment: "Right" })]),
+                cardColumn(38, [cardText("Zone", { size: "Small", weight: "Bolder", isSubtle: true })]),
+                cardColumn(20, [cardText("Total Job", { size: "Small", weight: "Bolder", isSubtle: true, horizontalAlignment: "Right" })]),
+                cardColumn(20, [cardText("Completed", { size: "Small", weight: "Bolder", isSubtle: true, horizontalAlignment: "Right" })]),
                 cardColumn(22, [cardText("%", { size: "Small", weight: "Bolder", isSubtle: true, horizontalAlignment: "Right" })])
             ]
         }
@@ -900,12 +1000,11 @@ function appendZones(body: object[], data: CardData): void {
 
 function appendGroups(body: object[], data: CardData): void {
     const rows: object[] = [
-        cardText("③ Performance Team (M/L) — SLA ≥ " + data.meta.slaTarget + "% ของ capacity", { weight: "Bolder", color: "Accent", separator: true, spacing: "Medium" }),
+        cardText("👷 Performance Team (M/L) — SLA ≥ " + data.meta.slaTarget + "% ของ Capacity JobPerDay", { weight: "Bolder", color: "Accent", separator: true, spacing: "Medium" }),
         {
             type: "Chart.HorizontalBar",
             title: "% ต่อ Capacity รายกลุ่ม",
             xAxisTitle: "% Capacity",
-            colorSet: "categorical",
             targetWidth: "atLeast:standard",
             data: data.charts.groups,
             fallback: cardText("ดูผลรายกลุ่มด้านล่าง", { size: "Small", isSubtle: true })
@@ -927,26 +1026,25 @@ function appendGroups(body: object[], data: CardData): void {
     body.push({ type: "Container", items: rows });
 }
 
-function appendUsers(body: object[], data: CardData, compactUserRows: boolean): void {
+/**
+* ราย User ที่มีผลงาน: แสดงเป็นแถวการ์ดเต็ม fullRowCount คนแรก
+* ส่วนที่เหลือแสดงเป็นรายการข้อความ (ประหยัดขนาดราว 5 เท่า) จึงยังคงแสดงครบทุกคน
+*/
+function appendUsers(body: object[], data: CardData, fullRowCount: number): void {
     const rows: object[] = [
-        cardText("👤 ③ ราย User — Completed job/day เทียบ target ของกลุ่ม", { weight: "Bolder", color: "Accent", separator: true, spacing: "Medium" }),
-        cardText("🟢 ≥ " + data.meta.slaTarget + "% • 🟡 50–79% • 🔴 < 50%", { size: "Small", isSubtle: true }),
-        cardText("👥 แสดง " + (data.counts.activeShown + data.counts.idleShown) + "/" + data.counts.rowsTotal + " คน (✅ มีผลงาน " + data.counts.activeShown + "/" + data.counts.usersActive + " • ⚪ ยังไม่มีผลงาน " + data.counts.idleShown + "/" + data.counts.usersIdle + ")", { size: "Small", isSubtle: true, spacing: "None" }),
+        cardText("👷 User — Completed JobPerDay เทียบ Target ของกลุ่ม", { weight: "Bolder", color: "Accent", separator: true, spacing: "Medium" }),
+        cardText("👥 Show " + (data.counts.activeShown + data.counts.idleShown) + "/" + data.counts.rowsTotal + " User (✅ มีผลงาน " + data.counts.activeShown + "/" + data.counts.usersActive + " • 🚨 ยังไม่มีผลงาน " + data.counts.idleShown + "/" + data.counts.usersIdle + ")", { size: "Small", isSubtle: true, spacing: "None" }),
         {
             type: "Chart.HorizontalBar",
             title: "Top User ตาม % Target",
             xAxisTitle: "% Target",
-            colorSet: "categorical",
             targetWidth: "atLeast:standard",
             data: data.charts.users,
             fallback: cardText("ดูผลงานราย User ด้านล่าง", { size: "Small", isSubtle: true })
         }
     ];
-    if (compactUserRows) {
-        const activeLines = data.usersActive.map((item) => item.icon + " " + item.user + " (" + item.group + ") — " + item.jobPerDayText + "/" + item.targetText + " = " + item.pctCompleteText + " • ✓" + item.completeText + " ⧗" + item.inProgressText);
-        if (activeLines.length > 0) rows.push(cardText(activeLines.join("\n\n"), { size: "Small", separator: true, spacing: "Small" }));
-    }
-    if (!compactUserRows) data.usersActive.forEach((item) => rows.push({
+    const fullRows = Math.max(0, Math.min(fullRowCount, data.usersActive.length));
+    data.usersActive.slice(0, fullRows).forEach((item) => rows.push({
         type: "ColumnSet",
         separator: true,
         spacing: "Small",
@@ -959,10 +1057,13 @@ function appendUsers(body: object[], data: CardData, compactUserRows: boolean): 
             cardColumn(25, [cardValue(item.pctCompleteText, { size: "Small", weight: "Bolder", color: item.color, horizontalAlignment: "Right" })])
         ]
     }));
-    const idleItems: object[] = [cardText("⚪ ยังไม่มีผลงาน " + data.counts.usersIdle + " คน (แสดง " + data.counts.idleShown + ")", { size: "Small", weight: "Bolder", color: "Attention" })];
+    const activeLines = data.usersActive.slice(fullRows).map((item) => item.icon + " " + item.user + " (" + item.group + ") — " + item.jobPerDayText + "/" + item.targetText + " = " + item.pctCompleteText + " • ✓" + item.completeText + " ⧗" + item.inProgressText);
+    if (activeLines.length > 0) rows.push(cardText(activeLines.join("\n\n"), { size: "Small", separator: true, spacing: "Small" }));
+    const idleItems: object[] = [cardText("⚪ ยังไม่มีผลงาน — แสดง " + data.counts.idleShown + "/" + data.counts.usersIdle + " คน", { size: "Small", weight: "Bolder", color: "Attention" })];
     const idleLines = data.usersIdle.map((item) => "• " + item.user + " (" + item.group + ") — target " + item.targetText + "/วัน");
     if (idleLines.length > 0) idleItems.push(cardText(idleLines.join("\n\n"), { size: "Small", color: "Attention", spacing: "None" }));
-    rows.push({ type: "Container", id: "idleUsers", isVisible: true, separator: true, items: idleItems });
+    // ซ่อนไว้เป็นค่าเริ่มต้น → กดปุ่ม "⚪ ซ่อน/แสดง User ไม่มีผลงาน" ด้านล่างการ์ดเพื่อเปิดดู
+    rows.push({ type: "Container", id: "idleUsers", isVisible: false, separator: true, items: idleItems });
     body.push({ type: "Container", items: rows });
 }
 
@@ -991,7 +1092,7 @@ function appendDayTime(body: object[], data: CardData): void {
         };
     });
     const rows: object[] = [
-        cardText("④ Team Day Time (OPT) — Remaining / Day Off / Working", { weight: "Bolder", color: "Accent", separator: true, spacing: "Medium" }),
+        cardText("👷 Team Day Time (OPT)", { weight: "Bolder", color: "Accent", separator: true, spacing: "Medium" }),
         {
             type: "Chart.HorizontalBar.Stacked",
             title: "Day Time รวมตามกลุ่ม (M/L)",
@@ -1011,9 +1112,10 @@ function appendDayTime(body: object[], data: CardData): void {
             cardColumn(22, [cardValue("Work " + item.workingText, { size: "Small", color: "Good", weight: "Bolder", horizontalAlignment: "Right" })])
         ]
     }));
-    const dayItems: object[] = [cardText("👥 ราย User — R / Off / Working (แสดง " + data.counts.dayUsersShown + "/" + data.counts.dayUsersTotal + " คน)", { size: "Small", weight: "Bolder" })];
+    const dayItems: object[] = [cardText("👥 ราย User — Remaining / Day Off / Working (แสดง " + data.counts.dayUsersShown + "/" + data.counts.dayUsersTotal + " คน)", { size: "Small", weight: "Bolder" })];
     const dayLines = data.dayUsers.map((item) => item.icon + " " + item.user + " (" + item.group + ") — " + item.remainingText + " / " + item.dayOffText + " / " + item.workingText);
     if (dayLines.length > 0) dayItems.push(cardText(dayLines.join("\n\n"), { size: "Small", spacing: "None" }));
+    // ซ่อนไว้เป็นค่าเริ่มต้น → กดปุ่ม "📅 ซ่อน/แสดง Day Time ราย User" ด้านล่างการ์ดเพื่อเปิดดู
     rows.push({ type: "Container", id: "dayUsers", isVisible: false, separator: true, items: dayItems });
     body.push({ type: "Container", items: rows });
 }
@@ -1025,8 +1127,8 @@ function buildCompactCard(data: CardData): object {
         version: "1.5",
         msteams: { width: "Full" },
         body: [
-            cardText("📡 3BB OSP Improvement — Daily KPI", { size: "Large", weight: "Bolder", color: "Accent" }),
-            cardText("รอบข้อมูล " + data.meta.reportDate + " • " + data.meta.runAt, { size: "Small", isSubtle: true }),
+            cardText(data.meta.title, { size: "Large", weight: "Bolder", color: "Accent" }),
+            cardText("Report" + data.meta.reportDate , { size: "Small", isSubtle: true }),
             cardText("① งานทั้งหมด " + data.kpi.totalJobText + " | ✅ " + data.kpi.completeJobText + " | ⏳ " + data.kpi.inProgressText + " | " + data.kpi.pctCompleteText, { weight: "Bolder" }),
             cardText("③ M/L: " + data.groups.map((item) => item.shortGroup + " " + item.jobPerDayText + "/" + item.capacityText + " (" + item.pctCompleteText + ")").join(" • "), { size: "Small" }),
             cardText("⚠️ Card ถูกย่ออัตโนมัติเพื่อให้ส่งเข้า Teams ได้ กรุณาเปิด Dashboard เพื่อดูรายละเอียดเต็ม", { size: "Small", color: "Warning" })
@@ -1064,8 +1166,32 @@ function metricColumn(label: string, value: string, color: string): object {
 */
 const MAX_TEAMS_PAYLOAD_BYTES = 26500;
 
+/** เกณฑ์สีของแท่งกราฟ Group / User: 🟢 ≥ 80% • 🟡 50–79% • 🔴 < 50% (80% จะถูกแทนด้วยค่า SLA จาก PA_Summary!B8 ถ้ามี) */
+const CHART_GOOD_AT = 80;
+const CHART_WARNING_AT = 50;
+
+/** ชุดสีของกราฟ Overview by Zone — 1 Zone = 1 สี ไม่อ้างอิง SLA */
+const ZONE_CHART_COLORS = [
+    "categoricalBlue",
+    "categoricalGreen",
+    "categoricalPurple",
+    "categoricalMarigold",
+    "categoricalTeal",
+    "categoricalRed",
+    "categoricalLightBlue",
+    "categoricalLime",
+    "categoricalLavender",
+    "categoricalGray"
+];
+
+/** สำรอง: หาก Teams ไม่แสดงสีชุด categorical* ให้เปลี่ยนค่าใน ZONE_CHART_COLORS เป็น
+*  ["accent", "good", "warning", "attention", "neutral"] ซึ่งยังแยกสีตาม Zone เหมือนกัน */
+
 /** กราฟ Top User แสดงสูงสุดกี่แท่ง (รายชื่อด้านล่างยังแสดงครบตามจำนวนที่ตั้งไว้) */
 const USER_CHART_POINTS = 10;
+
+/** จำนวนรอบสูงสุดที่ยอมให้ลดจำนวนแถวลง เพื่อไม่ให้สคริปต์ทำงานนานเกินไป */
+const MAX_SHRINK_STEPS = 60;
 
 function payloadByteLength(value: string): number {
     let escaped = 0;
