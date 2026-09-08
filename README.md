@@ -1,78 +1,191 @@
-# Performance NQM — Daily KPI (Adaptive Card ผ่าน Power Automate)
+# Performance NQM — Daily KPI
 
-Office Script `Build_PA_AdaptiveCard_Direct.ts` อ่านข้อมูลจากชีต **PA_Summary** แล้วสร้าง
-**Adaptive Card JSON** สำเร็จรูปคืนกลับเป็น string ให้ Power Automate ส่งเข้า Microsoft Teams
-โดย Flow ไม่ต้องมี template หรือ expression เพิ่มเติม
+ระบบติดตามงานราย User ของทีม Optimize: อ่านข้อมูลดิบจาก Excel Online → ตรวจ **job/day เทียบเป้า**
+→ ส่ง **Adaptive Card** เข้า Microsoft Teams ผ่าน Power Automate วันละ 2 รอบ (เช้า/ค่ำ)
 
 ```
-Recurrence  →  Run script (Build_PA_AdaptiveCard_Direct)  →  Post adaptive card in a chat or channel
+Recurrence 08:00 ─┐
+                  ├─► Run script (Build_NQM_DailyKPI_Card) ─► Post adaptive card in a chat or channel
+Recurrence 18:30 ─┘
 ```
 
-## แหล่งข้อมูล
-
-| ตาราง | ใช้ทำอะไร |
+| ไฟล์ | หน้าที่ |
 | --- | --- |
-| `tbl_KPI` | KPI ภาพรวม (TotalJob / CompleteJob / InProgress / PctComplete / NewEntry14d) |
-| `tbl_Zone` | สรุปตามโซน (Local Base) |
-| `tbl_Group` | Performance Team M/L เทียบ capacity |
-| `tbl_GroupUser11` | ผลงานราย User (+ คอลัมน์ `YTD` ในชีตสำหรับจำนวนวันทำงาน) |
-| `tbl_TeamDayUser` | Day Time ราย User |
-| `tbl_TeamDayGroup` | Day Time รวมตามกลุ่ม |
+| `Build_NQM_DailyKPI_Card.ts` | **สคริปต์หลัก** — Office Script อ่านข้อมูลดิบ คำนวณ KPI แล้วคืน Adaptive Card JSON |
+| `dashboard/NQM_Daily_KPI_Dashboard.html` | Dashboard สำหรับปุ่ม 📊 บนการ์ด — เปิดในเบราว์เซอร์ ลากไฟล์ .xlsx มาวาง |
+| `sample/card-morning.json` / `sample/card-evening.json` | ตัวอย่างการ์ดจริง เอาไปวางดูที่ [adaptivecards.io/designer](https://adaptivecards.io/designer) |
+| `tools/` | เครื่องมือตรวจสคริปต์บนเครื่อง (typecheck / self-test / สร้างไฟล์ตัวอย่าง) |
+| `Build_PA_AdaptiveCard_Direct.ts` | สคริปต์เดิม ใช้กับชีต `PA_Summary` ที่มีตารางสรุปไว้แล้ว — เก็บไว้อ้างอิง |
 
-ค่าคุมใน `PA_Summary`: `B4` วันที่รอบข้อมูล • `B5` จำนวนวัน • `B6` Target (M) • `B7` Target (L) • `B8` SLA %
+> สคริปต์เดิมอ่านจากตารางสรุป (`tbl_KPI`, `tbl_Zone`, …) ในชีต `PA_Summary`
+> ส่วนคอนเซ็ปต์ใหม่นี้อ่าน **ข้อมูลดิบ 5 คอลัมน์โดยตรง** จึงแยกเป็นสคริปต์ใหม่
+> ไม่ต้องเตรียมตารางสรุปหรือ PivotTable ล่วงหน้าอีก
 
-## สิ่งที่อัปเดตรอบนี้
+---
 
-1. **① KPI ภาพรวม** — ใส่ icon emoji ตามหัวข้อทุกช่อง: 📦 งานทั้งหมด • ✅ Completed • ⏳ In progress • 🎯 อัตราสำเร็จ
-   (หัวข้อส่วนเป็น `📊 ① KPI ภาพรวม`) และบรรทัดสรุปเพิ่ม 👷 ทีมทั้งหมด / 🎯 SLA
-2. **🆕 งานเข้าใหม่** ย้ายขึ้นมาอยู่ในแถว KPI ภาพรวม (ทั้งจอกว้าง 5 ช่อง และจอแคบ 3 แถว × 2 ช่อง)
-3. **ลบ `type: "Chart.Donut"`** ออกทั้งหมด — แทนด้วยบรรทัดสรุปสัดส่วนสถานะงาน
-   `🥧 สัดส่วนสถานะงาน — ✅ Completed • … ⏳ In progress • … ⚪ อื่น ๆ • …`
-   (ฟังก์ชัน `buildOverviewChart()` และการคำนวณสัดส่วนยังทำงานเหมือนเดิม)
-4. **แสดงราย User ได้มากกว่า 10/10 คน**
-   - เพดานใหม่: active สูงสุด 40 คน (ค่าเริ่มต้น 30), idle สูงสุด 20 คน (ค่าเริ่มต้น 12)
-   - กลุ่ม “User ที่ยังไม่มีผลงาน” แสดงให้เห็นทันที (ปุ่ม Toggle ยังใช้ซ่อน/แสดงได้)
-   - บรรทัดนับคนแสดงยอดรวมจริง: `👥 แสดง 11/11 คน (✅ มีผลงาน 10/10 • ⚪ ยังไม่มีผลงาน 1/1)`
-5. **④ Day Time ราย User แสดงครบทุกคน** (เดิมตัดเหลือ 8/19)
-   - รายชื่อถูกรวมเป็น TextBlock เดียว ประหยัดขนาดลงราว 5 เท่าต่อคน จึงใส่ได้ครบโดยไม่ชนลิมิต Teams
-   - `maxDayUsers` เปลี่ยนความหมายเป็น “จำนวนขั้นต่ำที่ต้องคงไว้” เมื่อการ์ดใหญ่เกินลิมิตเท่านั้น — **ไม่ต้องแก้ค่าใน Flow**
-6. **แก้ `RequestEntityTooLarge` ที่ขั้นตอน Post card** — สาเหตุคือ Power Automate ส่งการ์ดเป็น JSON string ซ้อนอีกชั้น
-   ทุก `"` จึงถูก escape เพิ่มอีก 1 byte ทำให้ payload จริงใหญ่กว่าที่สคริปต์วัดไว้ราว 9%
-   - เพิ่ม `payloadByteLength()` วัดขนาด**หลัง escape** และตั้งเพดานที่ `MAX_TEAMS_PAYLOAD_BYTES = 26500`
-     (ต่ำกว่าลิมิตจริงของ Teams ที่ 28 KB) — ถ้ายังเจอ error ให้ลดค่าคงที่นี้ที่ท้ายไฟล์สคริปต์
-   - ลำดับการย่อการ์ด 7 ระดับ: ตัดรายชื่อ User ที่มีผลงานก่อน → ถ้ายังไม่พอ เปลี่ยนรายชื่อ User
-     เป็นรายการข้อความ (ยังครบทุกคน) → ค่อยตัดจำนวนคนเป็นทางเลือกสุดท้าย โดย Day Time ราย User คงครบไว้ตลอด
-   - ตัดกราฟ Top User เหลือ 10 แท่ง (รายชื่อด้านล่างยังแสดงครบ) และตัด `wrap` ที่ไม่จำเป็นออกจากช่องตัวเลข
+## 1. แหล่งข้อมูล
 
-โครงสร้างและสูตรคำนวณของฟังก์ชันอื่นทั้งหมด (โซน / กลุ่ม M-L / Day Time / การตรวจ `#REF!` `#NAME?` /
-Chart.HorizontalBar / การ์ดแบบย่อ) คงไว้ตามเดิม
+ชีตใดก็ได้ในไฟล์ ขอให้มีหัวตาราง 5 คอลัมน์นี้ (สคริปต์ไล่หาเองใน 20 แถวแรกของทุกชีต)
 
-## ตั้งค่า Flow
+| คอลัมน์ | ใช้ทำอะไร |
+| --- | --- |
+| `PROVINCE` | จัดกลุ่มสรุปราย Province |
+| `STATUS Update` | ตัวชี้วัดหลัก — Completed / In Progress |
+| `Job ID` | ระบุงานรายชิ้น และใช้เทียบว่าปิดงานใหม่วันนี้กี่ job |
+| `Priority` | เรียงลำดับความด่วน + แสดงเป็นคำอธิบายของ Job |
+| `Assign_to_user` | ผู้รับผิดชอบ เช่น `Optimize (M) \| Nqmoptleinlpxwarut` |
 
-1. **Recurrence** — เช่น ทุกวัน 08:00 (Time zone: SE Asia Standard Time)
-2. **Run script** (Excel Online (Business))
-   - Location / Document Library / File: ไฟล์ที่มีชีต `PA_Summary`
-   - Script: `Build_PA_AdaptiveCard_Direct`
-   - พารามิเตอร์
+สคริปต์จัดการข้อมูลไม่สะอาดให้อัตโนมัติ
 
-     | พารามิเตอร์ | แนะนำ | หมายเหตุ |
-     | --- | --- | --- |
-     | `runAtThai` | `formatDateTime(convertFromUtc(utcNow(),'SE Asia Standard Time'),'dd/MM/yyyy HH:mm')` | เวลาที่รัน |
-     | `dashboardUrl` | ลิงก์ Dashboard | ใช้ในการ์ดแบบย่อ |
-     | `sourceUrl` | ลิงก์ไฟล์ต้นทาง | ใช้ในการ์ดแบบย่อ |
-     | `maxActiveUsers` | `30` | ใส่ 0 หรือ ≤ 10 จะใช้ค่าเริ่มต้น 30 |
-     | `maxIdleUsers` | `12` | ใส่ 0 จะใช้ค่าเริ่มต้น 12 |
-     | `maxDayUsers` | `12` | Day Time แสดงครบทุกคนเสมอ ค่านี้คือจำนวนขั้นต่ำที่คงไว้เมื่อการ์ดต้องย่อ |
+- `In Progress` กับ `In progress` นับรวมเป็นสถานะเดียวกัน
+- `PROVINCE` ที่ว่างหรือเป็น `#N/A` จัดเข้ากลุ่ม **ไม่ระบุจังหวัด**
+- `Priority` เป็นตัวเลข → `P1`–`P4` (ยิ่งน้อยยิ่งด่วน) • เป็นข้อความ เช่น `WR CUT`, `อ้างอิง JB26-…` → แสดงเป็นคำอธิบาย
+- แถวที่ `Job ID` + `Assign_to_user` + สถานะ ซ้ำกัน นับให้ครั้งเดียว และรายงานจำนวนไว้ท้ายการ์ด
+- แถวที่ไม่มี `Assign_to_user` ไม่ถูกนับเข้า KPI (ข้อมูลจริงมีลักษณะนี้ราว 96%) แต่รายงานจำนวนไว้ให้ทราบ
 
-3. **Post adaptive card in a chat or channel**
-   - Post as: Flow bot • Post in: Channel/Chat ที่ต้องการ
-   - Adaptive Card: `@{body('Run_script')?['result']}` (ผลลัพธ์ของ Run script เป็น JSON string อยู่แล้ว)
+## 2. เป้าหมาย job/day
 
-## ตรวจสอบก่อนใช้งานจริง
+| ทีม | เป้าหมาย |
+| --- | --- |
+| Optimize (M) | ไม่ต่ำกว่า **4 job/day** ต่อคน |
+| Optimize (L) | ไม่ต่ำกว่า **2 job/day** ต่อคน |
 
-- ทดสอบหน้าตาการ์ดได้ที่ https://adaptivecards.io/designer (Host app: Microsoft Teams) โดยวาง
-  `sample/adaptive-card-preview.json` ซึ่งสร้างจากสคริปต์นี้ด้วยข้อมูลตัวอย่าง 11 คน
-- ถ้าขั้นตอน **Post card** ขึ้น `RequestEntityTooLarge` แปลว่า payload ยังเกิน 28 KB ของ Teams
-  ให้ลด `MAX_TEAMS_PAYLOAD_BYTES` ท้ายไฟล์สคริปต์ (เช่น 26500 → 24000) แล้วบันทึกสคริปต์ใหม่ ไม่ต้องแก้ Flow
-- ถ้าการ์ดขึ้นเตือน “ถูกย่ออัตโนมัติ” แปลว่าข้อมูลยาวมากจนต้องใช้การ์ดแบบย่อ — ลด `maxActiveUsers`
-- ถ้าเห็นแถบสีแดง “พบสูตรหรือ Workbook Link ที่ยังไม่พร้อม” ให้แก้ `#REF!` / `#NAME?` ใน `PA_Summary` แล้วบันทึกไฟล์ก่อนรัน Flow ใหม่
+ปรับได้จากพารามิเตอร์ `targetM` / `targetL` ใน Flow โดยไม่ต้องแก้สคริปต์
+
+## 3. job/day คำนวณอย่างไร (สำคัญ)
+
+ข้อมูลดิบ **ไม่มีคอลัมน์วันที่** จึงนับ job/day จากส่วนต่างของ Job ID ที่ Completed ระหว่างวัน
+
+| รอบ | สคริปต์ทำอะไร | การ์ดแสดง |
+| --- | --- | --- |
+| 🌅 **เช้า** (ก่อนเริ่มงาน) | บันทึก Job ID ที่ Completed อยู่แล้วลงชีต `KPI_Baseline` | ทุกทีมเริ่มที่ **0/target** + คิวงานที่ต้องปิดวันนี้ |
+| 🌙 **ค่ำ** (หลังเลิกงาน) | เทียบ Completed ปัจจุบันกับ baseline ตอนเช้า | **ปิดได้จริง/target** ราย User พร้อม ✅/❌ |
+
+```
+job/day ของ user = จำนวน Job ID ที่ STATUS Update = Completed ตอนนี้
+                   แต่ยังไม่มีอยู่ใน KPI_Baseline ของเช้าวันนี้
+```
+
+เก็บเป็น **รายการ Job ID** ไม่ใช่แค่ตัวเลข งานที่ถูกเปิดกลับมาแล้วปิดใหม่จึงไม่ถูกนับซ้ำ
+
+ชีตที่สคริปต์สร้างให้เอง (ไม่ต้องสร้างล่วงหน้า และไม่ต้องแก้ด้วยมือ)
+
+- **`KPI_Baseline`** — snapshot ของรอบเช้า เขียนทับทุกเช้า
+- **`KPI_History`** — log ผลราย User ต่อท้ายทุกรอบค่ำ (Date, Team, User, Target, DoneToday, Result, …) ใช้ทำกราฟย้อนหลังใน Dashboard
+
+ถ้ารอบเช้าไม่ได้รัน รอบค่ำจะยังรายงานได้ แต่ขึ้นเตือนว่าเทียบกับ baseline ของวันไหน
+
+## 4. สูตรคำนวณ
+
+```
+Assign_to_user  →  Scan ทุกแถวของ user นั้น
+                →  แยกตาม STATUS Update
+                →  แสดง Job ID + Priority + จังหวัด
+```
+
+## 5. หน้าตาการ์ด
+
+| ส่วน | รอบเช้า | รอบค่ำ |
+| --- | --- | --- |
+| ① ภาพรวมประจำวัน | งานทั้งหมด / Completed / In Progress / %สำเร็จ / **0 ต่อเป้ารวม** | เหมือนกัน แต่แสดงยอดปิดจริง |
+| ② เป้าหมาย job/day ราย Team | แถบความคืบหน้าของทีม M และ L | เหมือนกัน |
+| ③ Check list ราย User | ⬜ ทุกคนที่ `0/target` | ✅ ผ่าน / ❌ ขาดอีกกี่ job |
+| ④ | 📋 คิวงานที่ต้องปิดวันนี้ | 🎉 งานที่ปิดได้วันนี้ |
+| ⑤ | 🗺️ สรุปราย Province | 📋 งานคงค้างยกไปวันถัดไป |
+| ⑥ | — | 🗺️ สรุปราย Province |
+| ท้ายการ์ด | จำนวนแถวที่อ่าน • baseline ที่ใช้เทียบ • คำเตือนคุณภาพข้อมูล | เหมือนกัน |
+
+ส่วน ⑤/⑥ สรุปแต่ละจังหวัดพร้อมแยกย่อยตาม User (จำนวนงาน / ✅ / ⏳ / 🎉 ที่ปิดวันนี้)
+
+การ์ดวัดขนาดตัวเองหลัง escape แล้วย่อรายละเอียดอัตโนมัติเป็นขั้น ๆ ถ้าใกล้ชนลิมิต 28 KB ของ Teams
+โดย **Check list ราย User จะถูกเก็บไว้จนถึงขั้นสุดท้าย** — ด้วยข้อมูลชุดปัจจุบัน (846 แถวที่มีผู้รับผิดชอบ,
+10 users, 11 จังหวัด) การ์ดรอบค่ำอยู่ที่ราว 18.6 KB จึงแสดงครบทุกส่วน
+
+---
+
+## ตั้งค่า Power Automate
+
+### 1) ติดตั้งสคริปต์
+
+Excel Online → เปิดไฟล์ → **Automate → New Script** → วางเนื้อหา `Build_NQM_DailyKPI_Card.ts` ทั้งไฟล์ → ตั้งชื่อ `Build_NQM_DailyKPI_Card` → Save
+
+> ไฟล์ต้องไม่ถูกเปิดแบบอ่านอย่างเดียว เพราะสคริปต์ต้องเขียนชีต `KPI_Baseline` / `KPI_History`
+
+### 2) สร้าง Flow (ทำ 2 อัน หรืออันเดียวที่มี 2 Recurrence)
+
+**Trigger — Recurrence**
+
+| รอบ | เวลา | Time zone |
+| --- | --- | --- |
+| เช้า | 08:00 จันทร์–เสาร์ | SE Asia Standard Time |
+| ค่ำ | 18:30 จันทร์–เสาร์ | SE Asia Standard Time |
+
+**Action — Run script** (Excel Online (Business))
+
+| พารามิเตอร์ | รอบเช้า | รอบค่ำ |
+| --- | --- | --- |
+| `session` | `morning` | `evening` |
+| `runAtThai` | `formatDateTime(convertFromUtc(utcNow(),'SE Asia Standard Time'),'dd/MM/yyyy HH:mm')` | เหมือนกัน |
+| `dashboardUrl` | ลิงก์ Dashboard | เหมือนกัน |
+| `sourceUrl` | ลิงก์ไฟล์ Excel ต้นทาง | เหมือนกัน |
+| `targetM` | `4` | `4` |
+| `targetL` | `2` | `2` |
+| `jobsPerUser` | `5` | `5` |
+
+- `session` ปล่อยว่างได้ — สคริปต์จะดูจากเวลาใน `runAtThai` (ก่อนเที่ยง = เช้า)
+- `targetM` / `targetL` ใส่ `0` จะใช้ค่าเริ่มต้น 4 / 2
+- `jobsPerUser` = จำนวน Job ID ที่แสดงต่อ 1 คน (1–20)
+
+**Action — Post adaptive card in a chat or channel**
+
+- Post as: **Flow bot** • Post in: Channel หรือ Group chat ที่ต้องการ
+- Adaptive Card: `@{body('Run_script')?['result']}` (ผลลัพธ์เป็น JSON string อยู่แล้ว)
+
+---
+
+## Dashboard
+
+เปิด `dashboard/NQM_Daily_KPI_Dashboard.html` ด้วยเบราว์เซอร์ แล้วลากไฟล์ `.xlsx` มาวาง
+
+- อ่านไฟล์ในเครื่องล้วน ๆ ด้วย SheetJS — **ข้อมูลไม่ถูกอัปโหลดไปที่ไหน**
+- ถ้าไฟล์มีชีต `KPI_Baseline` จะคำนวณ job/day ให้ตรงกับการ์ด • ถ้ามี `KPI_History` จะวาดกราฟแนวโน้มให้ด้วย
+- ปรับเป้า M/L ได้ทันทีเพื่อดูผลกระทบ
+- ปุ่ม 🖨️ **บันทึก PDF** (html2pdf.js) • ปุ่ม 🌗 สลับโหมดสว่าง/มืด
+- มีทั้งกราฟและตาราง ทุกค่าที่สื่อด้วยสีมีตัวเลข/ไอคอนกำกับเสมอ
+
+ใช้ไลบรารีจาก cdnjs (SheetJS, Chart.js, html2pdf.js) — เครื่องที่เปิดอินเทอร์เน็ตไม่ได้
+ให้ดาวน์โหลด 3 ไฟล์นี้มาไว้ข้าง ๆ แล้วแก้ `src` ใน `<script>` ให้ชี้ไฟล์ในเครื่อง
+
+---
+
+## ตรวจสคริปต์ก่อนใช้งานจริง
+
+ต้องมี Node.js และ `pip install openpyxl`
+
+```bash
+npm install --no-save typescript          # ครั้งแรกครั้งเดียว
+
+# 1) typecheck
+npx tsc Build_NQM_DailyKPI_Card.ts tools/excelscript.d.ts \
+        --target es2018 --lib es2018 --strict false --noEmit
+
+# 2) ชุดทดสอบ 25 เคส (รอบเช้า/ค่ำ, ไม่มี baseline, baseline ข้ามวัน, ข้อมูลผิดรูป, ฯลฯ)
+node tools/selftest.mjs
+
+# 3) สร้างไฟล์ตัวอย่างการ์ดจากข้อมูลจริง พร้อมรายงานขนาด payload
+node tools/preview.mjs /path/to/Performance_NQM_Daily_KPI.xlsx
+```
+
+`tools/mock-excelscript.mjs` จำลอง `ExcelScript.Workbook` ทำให้รันสคริปต์ตัวจริงบนเครื่องได้
+โดยไม่ต้องอัปโหลดขึ้น Excel Online ก่อน
+
+## แก้ปัญหาที่พบบ่อย
+
+| อาการ | สาเหตุ / วิธีแก้ |
+| --- | --- |
+| `RequestEntityTooLarge` ตอน Post card | payload เกิน 28 KB — ลด `jobsPerUser` หรือลดค่า `MAX_TEAMS_PAYLOAD_BYTES` ในสคริปต์ (26500 → 24000) |
+| การ์ดขึ้น “ไม่พบชีตข้อมูล” | ไม่มีชีตที่มีหัวตารางครบ 5 คอลัมน์ — ตรวจการสะกดหัวคอลัมน์ |
+| รอบค่ำขึ้น “ยังไม่มี baseline” | รอบเช้ายังไม่เคยรัน — สั่ง Run ด้วย `session=morning` หนึ่งครั้ง |
+| job/day เป็นยอดสะสมหลายวัน | baseline เป็นของวันเก่า (รอบเช้าไม่ได้รัน) — ตรวจ Flow รอบเช้า |
+| การ์ดขึ้น “ถูกย่อรายละเอียดบางส่วน” | ข้อมูลยาวกว่าปกติ — ลด `jobsPerUser` หรือดูฉบับเต็มที่ Dashboard |
+| เขียนชีต `KPI_Baseline` ไม่สำเร็จ | ไฟล์ถูกเปิดแบบอ่านอย่างเดียว หรือ connection ไม่มีสิทธิ์เขียน |

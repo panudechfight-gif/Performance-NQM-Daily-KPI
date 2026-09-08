@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NQM Daily KPI Dashboard</title>
+
+<!-- SheetJS อ่านไฟล์ .xlsx ในเบราว์เซอร์ / Chart.js วาดกราฟ / html2pdf.js บันทึกเป็น PDF -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+<style>
+:root {
+    color-scheme: light;
+    --page:            #f9f9f7;
+    --surface:         #fcfcfb;
+    --surface-2:       #f2f2ef;
+    --border:          #e0e0da;
+    --border-strong:   #c9c9c1;
+    --text-primary:    #0b0b0b;
+    --text-secondary:  #52514e;
+    --text-muted:      #78776f;
+    --accent:          #2a78d6;
+    --status-good:     #0ca30c;
+    --status-warning:  #fab219;
+    --status-serious:  #ec835a;
+    --status-critical: #d03b3b;
+    --grid:            #e6e6e0;
+    --shadow:          0 1px 2px rgba(11, 11, 11, .06), 0 4px 12px rgba(11, 11, 11, .04);
+}
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+        color-scheme: dark;
+        --page:            #0d0d0d;
+        --surface:         #1a1a19;
+        --surface-2:       #242423;
+        --border:          #33332f;
+        --border-strong:   #4a4a45;
+        --text-primary:    #ffffff;
+        --text-secondary:  #c3c2b7;
+        --text-muted:      #8e8d84;
+        --accent:          #3987e5;
+        --status-good:     #0ca30c;
+        --status-warning:  #fab219;
+        --status-serious:  #ec835a;
+        --status-critical: #d03b3b;
+        --grid:            #2c2c29;
+        --shadow:          0 1px 2px rgba(0, 0, 0, .5), 0 4px 12px rgba(0, 0, 0, .35);
+    }
+}
+:root[data-theme="dark"] {
+    color-scheme: dark;
+    --page:            #0d0d0d;
+    --surface:         #1a1a19;
+    --surface-2:       #242423;
+    --border:          #33332f;
+    --border-strong:   #4a4a45;
+    --text-primary:    #ffffff;
+    --text-secondary:  #c3c2b7;
+    --text-muted:      #8e8d84;
+    --accent:          #3987e5;
+    --status-good:     #0ca30c;
+    --status-warning:  #fab219;
+    --status-serious:  #ec835a;
+    --status-critical: #d03b3b;
+    --grid:            #2c2c29;
+    --shadow:          0 1px 2px rgba(0, 0, 0, .5), 0 4px 12px rgba(0, 0, 0, .35);
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+    background: var(--page);
+    color: var(--text-primary);
+    font-family: "Segoe UI", "IBM Plex Sans Thai", "Noto Sans Thai", system-ui, -apple-system, sans-serif;
+    font-size: 14px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+}
+.wrap { max-width: 1240px; margin: 0 auto; padding: 20px 16px 56px; }
+
+/* ---------- หัวรายงาน ---------- */
+.masthead {
+    display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; justify-content: space-between;
+    padding: 18px 20px; margin-bottom: 16px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow);
+}
+.masthead h1 { margin: 0; font-size: 20px; letter-spacing: -.01em; }
+.masthead p { margin: 4px 0 0; color: var(--text-secondary); font-size: 13px; }
+.masthead .badge {
+    display: inline-block; margin-top: 8px; padding: 3px 10px; border-radius: 999px;
+    background: var(--surface-2); border: 1px solid var(--border); font-size: 12px; color: var(--text-secondary);
+}
+.toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+button, .filebtn, select, input[type="number"] {
+    font: inherit; color: var(--text-primary); background: var(--surface-2);
+    border: 1px solid var(--border-strong); border-radius: 8px; padding: 7px 12px; cursor: pointer;
+}
+button:hover, .filebtn:hover { border-color: var(--accent); }
+button:focus-visible, .filebtn:focus-visible, select:focus-visible, input:focus-visible {
+    outline: 2px solid var(--accent); outline-offset: 2px;
+}
+button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+input[type="number"] { width: 74px; cursor: text; }
+input[type="file"] { display: none; }
+label.field { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text-secondary); }
+
+/* ---------- โซนวางไฟล์ ---------- */
+.dropzone {
+    padding: 44px 20px; text-align: center; border: 2px dashed var(--border-strong); border-radius: 12px;
+    background: var(--surface); color: var(--text-secondary);
+}
+.dropzone.hot { border-color: var(--accent); background: var(--surface-2); }
+.dropzone h2 { margin: 0 0 6px; font-size: 17px; color: var(--text-primary); }
+.dropzone code { background: var(--surface-2); padding: 2px 6px; border-radius: 4px; font-size: 12px; }
+
+/* ---------- การ์ดตัวเลข ---------- */
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(168px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.tile {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 14px 16px; box-shadow: var(--shadow);
+}
+.tile .k { font-size: 12px; color: var(--text-secondary); display: flex; align-items: center; gap: 6px; }
+.tile .v { font-size: 28px; font-weight: 650; letter-spacing: -.02em; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.tile .s { font-size: 12px; color: var(--text-muted); }
+.tile.good .v { color: var(--status-good); }
+.tile.warn .v { color: var(--status-serious); }
+.tile.crit .v { color: var(--status-critical); }
+
+/* ---------- แผง ---------- */
+.panel {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 16px 18px; margin-bottom: 16px; box-shadow: var(--shadow);
+}
+.panel > h2 { margin: 0 0 2px; font-size: 15px; letter-spacing: -.01em; }
+.panel > p.sub { margin: 0 0 14px; font-size: 12.5px; color: var(--text-secondary); }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 900px) { .grid2 { grid-template-columns: 1fr; } }
+
+.chart-box { position: relative; width: 100%; }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; margin: 0 0 10px; font-size: 12.5px; color: var(--text-secondary); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.swatch { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
+
+/* ---------- ตาราง ---------- */
+.tablewrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; }
+th { font-size: 12px; color: var(--text-secondary); font-weight: 600; background: var(--surface-2); position: sticky; top: 0; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+tbody tr:hover { background: var(--surface-2); }
+.pill { display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+.pill.pass { background: color-mix(in srgb, var(--status-good) 16%, transparent); color: var(--status-good); }
+.pill.miss { background: color-mix(in srgb, var(--status-critical) 16%, transparent); color: var(--status-critical); }
+.pill.wait { background: var(--surface-2); color: var(--text-secondary); }
+.bar-cell { min-width: 118px; }
+.bar-track { height: 7px; border-radius: 999px; background: var(--surface-2); overflow: hidden; border: 1px solid var(--border); }
+.bar-fill { height: 100%; border-radius: 999px; }
+.muted { color: var(--text-muted); }
+.note { font-size: 12.5px; color: var(--text-secondary); background: var(--surface-2); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 8px; padding: 10px 12px; margin-bottom: 16px; }
+.note.warn { border-left-color: var(--status-serious); }
+.hidden { display: none !important; }
+footer { color: var(--text-muted); font-size: 12px; text-align: center; padding-top: 8px; }
+
+@media print {
+    body { background: #fff; }
+    .toolbar, .dropzone, footer { display: none !important; }
+    .panel, .tile, .masthead { box-shadow: none; break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+<div class="wrap" id="report">
+
+    <header class="masthead">
+        <div>
+            <h1>📡 NQM Daily KPI — Optimize Team</h1>
+            <p>Check job/day/user เทียบ <strong>STATUS Update</strong> เพื่อ tracking progress</p>
+            <div class="badge" id="sourceBadge">ยังไม่ได้เลือกไฟล์</div>
+        </div>
+        <div class="toolbar">
+            <label class="field">🎯 M ≥ <input type="number" id="targetM" value="4" min="1" max="99"> job/day</label>
+            <label class="field">🎯 L ≥ <input type="number" id="targetL" value="2" min="1" max="99"> job/day</label>
+            <label class="filebtn" for="file">📂 เลือกไฟล์ .xlsx</label>
+            <input type="file" id="file" accept=".xlsx,.xlsm,.xls,.csv">
+            <button id="pdf" class="primary" disabled>🖨️ บันทึก PDF</button>
+            <button id="theme" title="สลับโหมดสว่าง/มืด">🌗</button>
+        </div>
+    </header>
+
+    <div class="dropzone" id="drop">
+        <h2>ลากไฟล์ Performance NQM Daily KPI มาวางที่นี่</h2>
+        <p>
+            ต้องมีคอลัมน์ <code>PROVINCE</code> <code>STATUS Update</code> <code>Job ID</code>
+            <code>Priority</code> <code>Assign_to_user</code><br>
+            ถ้าไฟล์มีชีต <code>KPI_Baseline</code> / <code>KPI_History</code> ที่ Power Automate เขียนไว้
+            Dashboard จะคำนวณ job/day และกราฟย้อนหลังให้ด้วย
+        </p>
+    </div>
+
+    <main id="report-body" class="hidden">
+        <div class="note" id="modeNote"></div>
+        <section class="tiles" id="tiles"></section>
+
+        <section class="panel">
+            <h2>✅ Check list ราย User เทียบเป้า job/day</h2>
+            <p class="sub" id="checklistSub"></p>
+            <div class="legend" id="checklistLegend"></div>
+            <div class="chart-box"><canvas id="chartUser"></canvas></div>
+            <div class="tablewrap" style="margin-top:14px"><table id="tableUser"></table></div>
+        </section>
+
+        <section class="panel" id="trendPanel">
+            <h2>📈 แนวโน้ม job/day รวมทั้งทีม</h2>
+            <p class="sub">อ่านจากชีต KPI_History ที่สคริปต์เขียนไว้ทุกรอบค่ำ</p>
+            <div class="legend">
+                <span><i class="swatch" style="background:var(--accent)"></i> ปิดได้จริง (job)</span>
+                <span><i class="swatch" style="background:var(--text-muted)"></i> เป้าหมายรวม</span>
+            </div>
+            <div class="chart-box"><canvas id="chartTrend"></canvas></div>
+        </section>
+
+        <section class="panel">
+            <h2>🗺️ สรุปราย Province</h2>
+            <p class="sub">สถานะงานแยกตามจังหวัด • ตัวเลขบนแท่งคือจำนวนงาน</p>
+            <div class="legend">
+                <span><i class="swatch" style="background:var(--status-good)"></i> ✅ Completed</span>
+                <span><i class="swatch" style="background:var(--status-warning)"></i> ⏳ In Progress</span>
+            </div>
+            <div class="chart-box"><canvas id="chartProvince"></canvas></div>
+        </section>
+
+        <section class="panel">
+            <h2>🧭 Province × User</h2>
+            <p class="sub">สรุปภาพรวมประจำวันแต่ละจังหวัด แยกตามผู้รับผิดชอบ</p>
+            <div class="tablewrap"><table id="tableProvince"></table></div>
+        </section>
+
+        <section class="panel">
+            <h2>📋 รายการงาน (Job ID + Priority)</h2>
+            <p class="sub">Assign_to_user → Scan → STATUS Update → แสดง Job ID + Priority</p>
+            <div class="toolbar" style="margin-bottom:12px">
+                <label class="field">ทีม <select id="fTeam"></select></label>
+                <label class="field">User <select id="fUser"></select></label>
+                <label class="field">จังหวัด <select id="fProvince"></select></label>
+                <label class="field">สถานะ <select id="fStatus"></select></label>
+                <span class="muted" id="jobCount"></span>
+            </div>
+            <div class="tablewrap" style="max-height:520px; overflow-y:auto"><table id="tableJobs"></table></div>
+        </section>
+
+        <footer id="footNote"></footer>
+    </main>
+</div>
+
+<script>
+"use strict";
+
+/* =====================================================================
+   ตรรกะการคำนวณตรงกับ Build_NQM_DailyKPI_Card.ts
+   Assign_to_user > Scan > STATUS Update > Job ID + Priority
+   ===================================================================== */
+
+var UNKNOWN_PROVINCE = "ไม่ระบุจังหวัด";
+var KEY_SEP = " >> ";
+var state = { rows: [], model: null, baseline: null, history: [], fileName: "" };
+var charts = {};
+
+function cleanText(value) {
+    if (value === null || value === undefined) return "";
+    return String(value).replace(/[\r\n\t]+/g, " ").trim();
+}
+function normalizeKey(value) {
+    return cleanText(value).toLowerCase().replace(/[\s_\-.]+/g, "");
+}
+function formatInt(value) {
+    return Math.round(Number(value) || 0).toLocaleString("en-US");
+}
+function percent(part, total) {
+    if (!total) return 0;
+    return Math.round((part / total) * 1000) / 10;
+}
+function classifyStatus(value) {
+    var key = cleanText(value).toLowerCase().replace(/[\s_-]+/g, "");
+    if (key === "completed" || key === "complete" || key === "done" || key === "closed") {
+        return { key: "completed", label: "Completed" };
+    }
+    if (key === "inprogress" || key === "progress" || key === "wip" || key === "ongoing") {
+        return { key: "inprogress", label: "In Progress" };
+    }
+    return { key: "other", label: cleanText(value) || "ไม่ระบุสถานะ" };
+}
+function classifyPriority(value) {
+    if (value === null || value === undefined || value === "") return { text: "-", sort: 999 };
+    if (typeof value === "number") return { text: "P" + Math.round(value), sort: Math.round(value) };
+    var text = cleanText(value);
+    if (!text) return { text: "-", sort: 999 };
+    if (/^\d+(\.0+)?$/.test(text)) return { text: "P" + Math.round(Number(text)), sort: Math.round(Number(text)) };
+    return { text: text, sort: 900 };
+}
+function splitUser(value) {
+    var full = cleanText(value);
+    if (!full || full.charAt(0) === "#" || full === "0") return { key: "", name: "", team: "-" };
+    var team = "-";
+    var match = full.match(/optimize\s*\(\s*([ML])\s*\)/i);
+    if (match) team = match[1].toUpperCase();
+    var parts = full.split("|");
+    return { key: full, name: cleanText(parts[parts.length - 1]) || full, team: team };
+}
+function cleanProvince(value) {
+    var text = cleanText(value);
+    if (!text || text.charAt(0) === "#" || text === "0") return UNKNOWN_PROVINCE;
+    return text;
+}
+
+/* ---------------------- อ่านไฟล์ workbook ---------------------- */
+
+function mapColumns(headerRow) {
+    var map = { ok: false, province: -1, status: -1, jobId: -1, priority: -1, user: -1 };
+    for (var i = 0; i < headerRow.length; i += 1) {
+        var key = normalizeKey(headerRow[i]);
+        if (key === "province" && map.province < 0) map.province = i;
+        else if ((key === "statusupdate" || key === "status") && map.status < 0) map.status = i;
+        else if ((key === "jobid" || key === "job") && map.jobId < 0) map.jobId = i;
+        else if (key === "priority" && map.priority < 0) map.priority = i;
+        else if ((key === "assigntouser" || key === "assignuser" || key === "user") && map.user < 0) map.user = i;
+    }
+    map.ok = map.province >= 0 && map.status >= 0 && map.jobId >= 0 && map.priority >= 0 && map.user >= 0;
+    return map;
+}
+
+function readDataSheet(workbook) {
+    var names = workbook.SheetNames;
+    for (var i = 0; i < names.length; i += 1) {
+        if (names[i] === "KPI_Baseline" || names[i] === "KPI_History") continue;
+        var grid = XLSX.utils.sheet_to_json(workbook.Sheets[names[i]], { header: 1, defval: "", raw: true });
+        for (var r = 0; r < Math.min(grid.length, 20); r += 1) {
+            var map = mapColumns(grid[r] || []);
+            if (map.ok) return { sheetName: names[i], grid: grid, headerRow: r, map: map };
+        }
+    }
+    return null;
+}
+
+function toRows(found) {
+    var rows = [];
+    for (var i = found.headerRow + 1; i < found.grid.length; i += 1) {
+        var raw = found.grid[i] || [];
+        var pick = function (index) { return index >= 0 && index < raw.length ? raw[index] : ""; };
+        var jobId = cleanText(pick(found.map.jobId));
+        var userFull = cleanText(pick(found.map.user));
+        var statusRaw = cleanText(pick(found.map.status));
+        var provinceRaw = cleanText(pick(found.map.province));
+        if (!jobId && !userFull && !statusRaw && !provinceRaw) continue;
+
+        var status = classifyStatus(statusRaw);
+        var priority = classifyPriority(pick(found.map.priority));
+        var user = splitUser(userFull);
+        rows.push({
+            province: cleanProvince(provinceRaw),
+            statusKey: status.key, statusLabel: status.label,
+            jobId: jobId,
+            priorityText: priority.text, prioritySort: priority.sort,
+            userKey: user.key, userName: user.name, team: user.team
+        });
+    }
+    return rows;
+}
+
+/** ชีต KPI_Baseline ที่ Office Script เขียนไว้ตอนเช้า */
+function readBaseline(workbook) {
+    var sheet = workbook.Sheets["KPI_Baseline"];
+    if (!sheet) return null;
+    var grid = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: "", raw: true });
+    var headerRow = -1;
+    for (var i = 0; i < grid.length; i += 1) {
+        if (normalizeKey((grid[i] || [])[0]) === "user") { headerRow = i; break; }
+    }
+    if (headerRow < 0) return null;
+    var entries = {};
+    for (var r = headerRow + 1; r < grid.length; r += 1) {
+        var key = cleanText((grid[r] || [])[0]);
+        if (!key) continue;
+        var ids = cleanText((grid[r] || [])[3]);
+        entries[key] = ids ? ids.split("|").filter(Boolean) : [];
+    }
+    return {
+        dateKey: cleanText((grid[1] || [])[1]),
+        savedAt: cleanText((grid[2] || [])[1]),
+        entries: entries,
+        count: Object.keys(entries).length
+    };
+}
+
+/** ชีต KPI_History ที่เขียนต่อท้ายทุกรอบค่ำ */
+function readHistory(workbook) {
+    var sheet = workbook.Sheets["KPI_History"];
+    if (!sheet) return [];
+    var list = XLSX.utils.sheet_to_json(sheet, { defval: "", raw: true });
+    return list.map(function (row) {
+        return {
+            date: cleanText(row.Date),
+            team: cleanText(row.Team),
+            user: cleanText(row.User),
+            target: Number(row.Target) || 0,
+            done: Number(row.DoneToday) || 0,
+            result: cleanText(row.Result)
+        };
+    }).filter(function (row) { return row.date && row.user; });
+}
+
+/* ---------------------- รวมยอด ---------------------- */
+
+/** ตัดแถวซ้ำครั้งเดียว (user + Job ID + สถานะ) ให้ยอดราย User กับราย Province ตรงกัน */
+function dedupeAssigned(rows) {
+    var seen = {};
+    var unique = [];
+    var duplicates = 0;
+    rows.forEach(function (row) {
+        if (!row.jobId) { unique.push(row); return; }
+        var key = row.userKey + KEY_SEP + row.jobId + KEY_SEP + row.statusKey;
+        if (seen[key]) { duplicates += 1; return; }
+        seen[key] = true;
+        unique.push(row);
+    });
+    return { rows: unique, duplicates: duplicates };
+}
+
+function aggregate(rows, targets, baseline) {
+    var assignedRaw = rows.filter(function (row) { return row.userKey; });
+    var unique = dedupeAssigned(assignedRaw);
+    var assigned = unique.rows;
+    var users = [];
+    var byUser = {};
+    var duplicateJobs = unique.duplicates;
+
+    assigned.forEach(function (row) {
+        var stat = byUser[row.userKey];
+        if (!stat) {
+            stat = {
+                userKey: row.userKey, userName: row.userName, team: row.team,
+                target: row.team === "M" ? targets.M : targets.L,
+                total: 0, completed: 0, inProgress: 0, other: 0,
+                doneToday: 0, passed: false, gap: 0, pctComplete: 0, isNew: false,
+                provinces: {}, completedJobs: [], openJobs: [], doneJobs: []
+            };
+            byUser[row.userKey] = stat;
+            users.push(stat);
+        }
+        stat.total += 1;
+        stat.provinces[row.province] = (stat.provinces[row.province] || 0) + 1;
+        if (row.statusKey === "completed") { stat.completed += 1; stat.completedJobs.push(row); }
+        else if (row.statusKey === "inprogress") { stat.inProgress += 1; stat.openJobs.push(row); }
+        else { stat.other += 1; stat.openJobs.push(row); }
+    });
+
+    users.forEach(function (stat) {
+        stat.pctComplete = percent(stat.completed, stat.total);
+        stat.openJobs.sort(function (a, b) { return a.prioritySort - b.prioritySort || (a.jobId < b.jobId ? -1 : 1); });
+        if (baseline) {
+            // user ที่ไม่มีใน baseline = เพิ่งถูก assign หลังรอบเช้า
+            // ถ้านับตรง ๆ งาน Completed เก่าทั้งหมดจะกลายเป็นผลงานวันนี้
+            var entry = baseline.entries[stat.userKey];
+            stat.isNew = !entry;
+            if (entry) {
+                var known = {};
+                entry.forEach(function (id) { known[id] = true; });
+                var seen = {};
+                stat.completedJobs.forEach(function (job) {
+                    if (!job.jobId || known[job.jobId] || seen[job.jobId]) return;
+                    seen[job.jobId] = true;
+                    stat.doneJobs.push(job);
+                });
+            }
+            stat.doneToday = stat.doneJobs.length;
+            stat.passed = stat.doneToday >= stat.target;
+            stat.gap = Math.max(stat.target - stat.doneToday, 0);
+        }
+    });
+
+    var rank = function (team) { return team === "M" ? 0 : (team === "L" ? 1 : 2); };
+    users.sort(function (a, b) {
+        return rank(a.team) - rank(b.team) || b.doneToday - a.doneToday
+            || b.pctComplete - a.pctComplete || (a.userName < b.userName ? -1 : 1);
+    });
+
+    // ทีม
+    var teams = [];
+    [["M", targets.M], ["L", targets.L], ["-", targets.L]].forEach(function (pair) {
+        var members = users.filter(function (item) { return item.team === pair[0]; });
+        if (!members.length) return;
+        teams.push({
+            team: pair[0],
+            label: pair[0] === "-" ? "ไม่ระบุทีม" : "Optimize (" + pair[0] + ")",
+            target: pair[1],
+            users: members.length,
+            usersPassed: members.filter(function (item) { return item.passed; }).length,
+            total: members.reduce(function (s, i) { return s + i.total; }, 0),
+            completed: members.reduce(function (s, i) { return s + i.completed; }, 0),
+            inProgress: members.reduce(function (s, i) { return s + i.inProgress; }, 0),
+            doneToday: members.reduce(function (s, i) { return s + i.doneToday; }, 0),
+            targetTotal: pair[1] * members.length
+        });
+    });
+
+    // จังหวัด
+    var provinces = [];
+    var byProvince = {};
+    var cellIndex = {};
+    assigned.forEach(function (row) {
+        var stat = byProvince[row.province];
+        if (!stat) {
+            stat = { province: row.province, total: 0, completed: 0, inProgress: 0, users: [] };
+            byProvince[row.province] = stat;
+            provinces.push(stat);
+        }
+        stat.total += 1;
+        if (row.statusKey === "completed") stat.completed += 1;
+        else if (row.statusKey === "inprogress") stat.inProgress += 1;
+
+        var key = row.province + KEY_SEP + row.userKey;
+        var cell = cellIndex[key];
+        if (!cell) {
+            cell = { userName: row.userName, team: row.team, total: 0, completed: 0, inProgress: 0, doneToday: 0 };
+            cellIndex[key] = cell;
+            stat.users.push(cell);
+        }
+        cell.total += 1;
+        if (row.statusKey === "completed") cell.completed += 1;
+        else if (row.statusKey === "inprogress") cell.inProgress += 1;
+    });
+    users.forEach(function (user) {
+        user.doneJobs.forEach(function (job) {
+            var cell = cellIndex[job.province + KEY_SEP + user.userKey];
+            if (cell) cell.doneToday += 1;
+        });
+    });
+    provinces.forEach(function (stat) {
+        stat.pctComplete = percent(stat.completed, stat.total);
+        stat.users.sort(function (a, b) { return b.total - a.total; });
+    });
+    provinces.sort(function (a, b) { return b.total - a.total; });
+
+    return {
+        users: users, teams: teams, provinces: provinces, assigned: assigned,
+        overview: {
+            totalJob: users.reduce(function (s, i) { return s + i.total; }, 0),
+            completed: users.reduce(function (s, i) { return s + i.completed; }, 0),
+            inProgress: users.reduce(function (s, i) { return s + i.inProgress; }, 0),
+            doneToday: users.reduce(function (s, i) { return s + i.doneToday; }, 0),
+            targetToday: teams.reduce(function (s, i) { return s + i.targetTotal; }, 0),
+            usersPassed: users.filter(function (i) { return i.passed; }).length,
+            usersTotal: users.length,
+            provinces: provinces.length
+        },
+        quality: {
+            rowsRead: rows.length,
+            rowsAssigned: assigned.length,
+            rowsUnassigned: rows.length - assignedRaw.length,
+            duplicateJobs: duplicateJobs,
+            hasBaseline: !!baseline
+        }
+    };
+}
+
+/* ---------------------- แสดงผล ---------------------- */
+
+function css(name) {
+    return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+}
+
+function render() {
+    var model = state.model;
+    if (!model) return;
+    var view = model.overview;
+    var hasBaseline = model.quality.hasBaseline;
+
+    document.getElementById("report-body").classList.remove("hidden");
+    document.getElementById("pdf").disabled = false;
+
+    var note = document.getElementById("modeNote");
+    if (hasBaseline) {
+        note.className = "note";
+        note.innerHTML = "🧷 พบชีต <strong>KPI_Baseline</strong> ของวันที่ " +
+            (state.baseline.dateKey || "-") + " (บันทึก " + (state.baseline.savedAt || "-") +
+            ") — คำนวณ job/day จากงานที่เปลี่ยนเป็น Completed หลังจาก baseline นี้";
+    } else {
+        note.className = "note warn";
+        note.innerHTML = "⚠️ ไฟล์นี้ยังไม่มีชีต <strong>KPI_Baseline</strong> จึงยังนับ job/day ไม่ได้ " +
+            "Dashboard จะแสดงเฉพาะยอดสะสม — ให้ Flow รันรอบเช้าหนึ่งครั้งเพื่อสร้าง baseline ก่อน";
+    }
+
+    renderTiles(view, hasBaseline);
+    renderChecklist(model, hasBaseline);
+    renderTrend();
+    renderProvinceChart(model);
+    renderProvinceTable(model);
+    setupJobFilters(model);
+
+    document.getElementById("footNote").textContent =
+        "อ่าน " + formatInt(model.quality.rowsRead) + " แถว • มีผู้รับผิดชอบ " +
+        formatInt(model.quality.rowsAssigned) + " แถว • ไม่ระบุผู้รับผิดชอบ " +
+        formatInt(model.quality.rowsUnassigned) + " แถว" +
+        (model.quality.duplicateJobs ? " • Job ID ซ้ำ " + formatInt(model.quality.duplicateJobs) + " รายการ (นับครั้งเดียว)" : "");
+}
+
+function renderTiles(view, hasBaseline) {
+    var pass = view.usersTotal ? view.usersPassed / view.usersTotal : 0;
+    var tiles = [
+        { k: "📦 งานทั้งหมด", v: formatInt(view.totalJob), s: "แถวที่มีผู้รับผิดชอบ", c: "" },
+        { k: "✅ Completed", v: formatInt(view.completed), s: percent(view.completed, view.totalJob) + "% ของทั้งหมด", c: "good" },
+        { k: "⏳ In Progress", v: formatInt(view.inProgress), s: "งานคงค้าง", c: "warn" },
+        {
+            k: (hasBaseline ? "🏁" : "🎯") + " Job/day วันนี้",
+            v: hasBaseline ? formatInt(view.doneToday) + "/" + formatInt(view.targetToday) : "—",
+            s: hasBaseline ? "ปิดได้จริง / เป้ารวมทั้งทีม" : "ต้องมี KPI_Baseline",
+            c: hasBaseline ? (view.doneToday >= view.targetToday ? "good" : "warn") : ""
+        },
+        {
+            k: "👥 ผ่านเป้า",
+            v: hasBaseline ? formatInt(view.usersPassed) + "/" + formatInt(view.usersTotal) : "—",
+            s: hasBaseline ? Math.round(pass * 100) + "% ของทีม" : "ต้องมี KPI_Baseline",
+            c: hasBaseline ? (pass >= 1 ? "good" : (pass >= 0.5 ? "warn" : "crit")) : ""
+        },
+        { k: "🗺️ จังหวัด", v: formatInt(view.provinces), s: "ที่มีงานในมือ", c: "" }
+    ];
+    document.getElementById("tiles").innerHTML = tiles.map(function (tile) {
+        return '<div class="tile ' + tile.c + '"><div class="k">' + tile.k + '</div>' +
+            '<div class="v">' + tile.v + '</div><div class="s">' + tile.s + '</div></div>';
+    }).join("");
+}
+
+/** ป้ายตัวเลขบนปลายแท่ง — ทำให้อ่านค่าได้โดยไม่ต้องพึ่งสีอย่างเดียว */
+var valueLabels = {
+    id: "valueLabels",
+    afterDatasetsDraw: function (chart, args, opts) {
+        var ctx = chart.ctx;
+        var stacked = !!opts.stacked;
+        ctx.save();
+        ctx.font = "600 11px " + (opts.font || "Segoe UI, sans-serif");
+        ctx.textBaseline = "middle";
+        chart.data.datasets.forEach(function (dataset, di) {
+            var meta = chart.getDatasetMeta(di);
+            meta.data.forEach(function (element, index) {
+                var value = dataset.data[index];
+                if (!value) return;
+                var text = String(value);
+                if (stacked) {
+                    // แท่งซ้อน: เขียนไว้ในแท่ง และข้ามเมื่อแท่งแคบเกินกว่าตัวเลขจะพอดี
+                    var width = Math.abs(element.x - element.base);
+                    if (width < ctx.measureText(text).width + 12) return;
+                    ctx.fillStyle = opts.onBar || "#fff";
+                    ctx.textAlign = "right";
+                    ctx.fillText(text, element.x - 6, element.y);
+                } else {
+                    ctx.fillStyle = opts.color || "#000";
+                    ctx.textAlign = "left";
+                    ctx.fillText(text, element.x + 6, element.y);
+                }
+            });
+        });
+        ctx.restore();
+    }
+};
+
+function baseScaleStyle() {
+    return {
+        grid: { color: css("--grid"), drawTicks: false },
+        border: { display: false },
+        ticks: { color: css("--text-secondary"), font: { size: 11 } }
+    };
+}
+
+function destroyChart(key) {
+    if (charts[key]) { charts[key].destroy(); charts[key] = null; }
+}
+
+function renderChecklist(model, hasBaseline) {
+    var users = model.users;
+    document.getElementById("checklistSub").textContent = hasBaseline
+        ? "แท่งคือจำนวน job ที่ปิดได้วันนี้ เส้นประคือเป้าหมายของแต่ละคน"
+        : "ยังไม่มี baseline — แสดง % งานสะสมที่ปิดแล้วของแต่ละคนแทน";
+
+    document.getElementById("checklistLegend").innerHTML = hasBaseline
+        ? '<span><i class="swatch" style="background:var(--status-good)"></i> ✅ ผ่านเป้า</span>' +
+          '<span><i class="swatch" style="background:var(--status-critical)"></i> ❌ ยังไม่ถึงเป้า</span>' +
+          '<span><i class="swatch" style="background:var(--text-muted)"></i> ┈ เป้าหมาย</span>'
+        : '<span><i class="swatch" style="background:var(--accent)"></i> % งานที่ปิดแล้ว (สะสม)</span>';
+
+    var labels = users.map(function (u) { return u.userName + " (" + u.team + ")"; });
+    var values = users.map(function (u) { return hasBaseline ? u.doneToday : u.pctComplete; });
+    var colors = users.map(function (u) {
+        if (!hasBaseline) return css("--accent");
+        return u.passed ? css("--status-good") : css("--status-critical");
+    });
+
+    var canvas = document.getElementById("chartUser");
+    canvas.parentElement.style.height = Math.max(220, users.length * 34 + 60) + "px";
+    destroyChart("user");
+    if (typeof Chart === "undefined") return;
+
+    charts.user = new Chart(canvas, {
+        type: "bar",
+        plugins: [valueLabels, targetMarkers(hasBaseline ? users.map(function (u) { return u.target; }) : null)],
+        data: {
+            labels: labels,
+            datasets: [{
+                label: hasBaseline ? "ปิดได้วันนี้ (job)" : "% ปิดแล้ว",
+                data: values,
+                backgroundColor: colors,
+                borderRadius: 4,
+                borderSkipped: "start",
+                barThickness: 16
+            }]
+        },
+        options: {
+            indexAxis: "y",
+            maintainAspectRatio: false,
+            responsive: true,
+            layout: { padding: { right: 34 } },
+            scales: {
+                x: Object.assign(baseScaleStyle(), { beginAtZero: true, suggestedMax: hasBaseline ? undefined : 100 }),
+                y: Object.assign(baseScaleStyle(), { grid: { display: false } })
+            },
+            plugins: {
+                legend: { display: false },
+                valueLabels: { color: css("--text-secondary") },
+                tooltip: {
+                    callbacks: {
+                        label: function (item) {
+                            var user = users[item.dataIndex];
+                            if (!hasBaseline) return "ปิดแล้ว " + user.completed + "/" + user.total + " งาน (" + user.pctComplete + "%)";
+                            return [
+                                (user.passed ? "✅ ผ่านเป้า" : "❌ ยังไม่ถึงเป้า"),
+                                "ปิดได้วันนี้ " + user.doneToday + " / เป้า " + user.target + " job",
+                                "งานในมือ " + user.total + " • คงค้าง " + user.inProgress
+                            ];
+                        }
+                    }
+                }
+            }
+        }
+    });
+}
+
+/** เส้นประเป้าหมายรายคน (secondary encoding ไม่ให้สื่อความหมายด้วยสีอย่างเดียว) */
+function targetMarkers(targets) {
+    return {
+        id: "targetMarkers",
+        afterDatasetsDraw: function (chart) {
+            if (!targets) return;
+            var ctx = chart.ctx;
+            var meta = chart.getDatasetMeta(0);
+            ctx.save();
+            ctx.strokeStyle = css("--text-muted");
+            ctx.lineWidth = 2;
+            ctx.setLineDash([3, 3]);
+            meta.data.forEach(function (element, index) {
+                var x = chart.scales.x.getPixelForValue(targets[index]);
+                ctx.beginPath();
+                ctx.moveTo(x, element.y - 11);
+                ctx.lineTo(x, element.y + 11);
+                ctx.stroke();
+            });
+            ctx.restore();
+        }
+    };
+}
+
+function renderTrend() {
+    var panel = document.getElementById("trendPanel");
+    var history = state.history;
+    if (!history.length) { panel.classList.add("hidden"); return; }
+    panel.classList.remove("hidden");
+
+    var byDate = {};
+    var order = [];
+    history.forEach(function (row) {
+        if (!byDate[row.date]) { byDate[row.date] = { done: 0, target: 0 }; order.push(row.date); }
+        byDate[row.date].done += row.done;
+        byDate[row.date].target += row.target;
+    });
+    order.sort();
+
+    var canvas = document.getElementById("chartTrend");
+    canvas.parentElement.style.height = "260px";
+    destroyChart("trend");
+    if (typeof Chart === "undefined") return;
+
+    charts.trend = new Chart(canvas, {
+        type: "line",
+        data: {
+            labels: order,
+            datasets: [
+                {
+                    label: "ปิดได้จริง", data: order.map(function (d) { return byDate[d].done; }),
+                    borderColor: css("--accent"), backgroundColor: css("--accent"),
+                    borderWidth: 2, pointRadius: 4, pointHoverRadius: 6, tension: .25
+                },
+                {
+                    label: "เป้าหมายรวม", data: order.map(function (d) { return byDate[d].target; }),
+                    borderColor: css("--text-muted"), borderDash: [5, 4],
+                    borderWidth: 2, pointRadius: 0, tension: 0
+                }
+            ]
+        },
+        options: {
+            maintainAspectRatio: false, responsive: true,
+            interaction: { mode: "index", intersect: false },
+            scales: { x: baseScaleStyle(), y: Object.assign(baseScaleStyle(), { beginAtZero: true }) },
+            plugins: { legend: { display: false } }
+        }
+    });
+}
+
+function renderProvinceChart(model) {
+    var list = model.provinces.slice(0, 15);
+    var canvas = document.getElementById("chartProvince");
+    canvas.parentElement.style.height = Math.max(240, list.length * 32 + 60) + "px";
+    destroyChart("province");
+    if (typeof Chart === "undefined") return;
+
+    charts.province = new Chart(canvas, {
+        type: "bar",
+        plugins: [valueLabels],
+        data: {
+            labels: list.map(function (p) { return p.province; }),
+            datasets: [
+                {
+                    label: "✅ Completed", data: list.map(function (p) { return p.completed; }),
+                    backgroundColor: css("--status-good"), borderRadius: 3, borderSkipped: false,
+                    barThickness: 15, borderWidth: 1, borderColor: css("--surface")
+                },
+                {
+                    label: "⏳ In Progress", data: list.map(function (p) { return p.inProgress; }),
+                    backgroundColor: css("--status-warning"), borderRadius: 4, borderSkipped: false,
+                    barThickness: 15, borderWidth: 1, borderColor: css("--surface")
+                }
+            ]
+        },
+        options: {
+            indexAxis: "y", maintainAspectRatio: false, responsive: true,
+            layout: { padding: { right: 30 } },
+            scales: {
+                x: Object.assign(baseScaleStyle(), { stacked: true, beginAtZero: true }),
+                y: Object.assign(baseScaleStyle(), { stacked: true, grid: { display: false } })
+            },
+            plugins: {
+                legend: { display: false },
+                valueLabels: { stacked: true, onBar: "#ffffff" },
+                tooltip: {
+                    callbacks: {
+                        afterBody: function (items) {
+                            var province = list[items[0].dataIndex];
+                            return "รวม " + province.total + " งาน • สำเร็จ " + province.pctComplete + "%";
+                        }
+                    }
+                }
+            }
+        }
+    });
+}
+
+function barCell(value, max, color) {
+    var width = max > 0 ? Math.min(100, (value / max) * 100) : 0;
+    return '<div class="bar-track"><div class="bar-fill" style="width:' + width + '%;background:' + color + '"></div></div>';
+}
+
+function renderProvinceTable(model) {
+    var hasBaseline = model.quality.hasBaseline;
+    var head = "<thead><tr><th>จังหวัด</th><th>User</th><th>ทีม</th><th class='num'>งาน</th>" +
+        "<th class='num'>✅ Completed</th><th class='num'>⏳ In Progress</th>" +
+        (hasBaseline ? "<th class='num'>🎉 ปิดวันนี้</th>" : "") +
+        "<th class='num'>% สำเร็จ</th></tr></thead>";
+    var body = "";
+    model.provinces.forEach(function (province) {
+        province.users.forEach(function (cell, index) {
+            body += "<tr>" +
+                (index === 0
+                    ? "<td rowspan='" + province.users.length + "'><strong>" + province.province + "</strong>" +
+                      "<div class='muted' style='font-size:12px'>" + formatInt(province.total) + " งาน • " + province.pctComplete + "%</div></td>"
+                    : "") +
+                "<td>" + (cell.userName || "-") + "</td><td>" + cell.team + "</td>" +
+                "<td class='num'>" + formatInt(cell.total) + "</td>" +
+                "<td class='num'>" + formatInt(cell.completed) + "</td>" +
+                "<td class='num'>" + formatInt(cell.inProgress) + "</td>" +
+                (hasBaseline ? "<td class='num'>" + (cell.doneToday || "") + "</td>" : "") +
+                "<td class='num'>" + percent(cell.completed, cell.total) + "%</td></tr>";
+        });
+    });
+    document.getElementById("tableProvince").innerHTML = head + "<tbody>" + body + "</tbody>";
+
+    // ตาราง check list ราย user (ทางเลือกแทนกราฟ สำหรับผู้ที่แยกสีไม่ได้)
+    var uhead = "<thead><tr><th>User</th><th>ทีม</th><th class='num'>เป้า</th>" +
+        "<th class='num'>ปิดวันนี้</th><th class='bar-cell'>ความคืบหน้า</th><th>ผล</th>" +
+        "<th class='num'>งานทั้งหมด</th><th class='num'>✅</th><th class='num'>⏳</th><th class='num'>% สำเร็จ</th></tr></thead>";
+    var ubody = model.users.map(function (user) {
+        var pill = !hasBaseline
+            ? '<span class="pill wait">รอ baseline</span>'
+            : (user.isNew ? '<span class="pill wait">ใหม่หลัง baseline</span>'
+                : (user.passed ? '<span class="pill pass">✅ ผ่าน</span>'
+                               : '<span class="pill miss">❌ ขาด ' + user.gap + '</span>'));
+        var color = !hasBaseline ? css("--accent") : (user.passed ? css("--status-good") : css("--status-critical"));
+        return "<tr><td><strong>" + user.userName + "</strong></td><td>" + user.team + "</td>" +
+            "<td class='num'>" + user.target + "</td>" +
+            "<td class='num'>" + (hasBaseline ? user.doneToday : "—") + "</td>" +
+            "<td class='bar-cell'>" + barCell(hasBaseline ? user.doneToday : user.pctComplete,
+                hasBaseline ? user.target : 100, color) + "</td>" +
+            "<td>" + pill + "</td>" +
+            "<td class='num'>" + formatInt(user.total) + "</td>" +
+            "<td class='num'>" + formatInt(user.completed) + "</td>" +
+            "<td class='num'>" + formatInt(user.inProgress) + "</td>" +
+            "<td class='num'>" + user.pctComplete + "%</td></tr>";
+    }).join("");
+    document.getElementById("tableUser").innerHTML = uhead + "<tbody>" + ubody + "</tbody>";
+}
+
+/* ---------------------- ตารางรายการงาน + ตัวกรอง ---------------------- */
+
+function fillSelect(id, values, allLabel) {
+    var select = document.getElementById(id);
+    select.innerHTML = '<option value="">' + allLabel + "</option>" +
+        values.map(function (v) { return '<option value="' + v + '">' + v + "</option>"; }).join("");
+}
+
+function setupJobFilters(model) {
+    var rows = model.assigned;
+    var uniq = function (list) { return Array.from(new Set(list)).sort(); };
+    fillSelect("fTeam", uniq(rows.map(function (r) { return r.team; })), "ทุกทีม");
+    fillSelect("fUser", uniq(rows.map(function (r) { return r.userName; })), "ทุก User");
+    fillSelect("fProvince", uniq(rows.map(function (r) { return r.province; })), "ทุกจังหวัด");
+    fillSelect("fStatus", ["Completed", "In Progress"], "ทุกสถานะ");
+    ["fTeam", "fUser", "fProvince", "fStatus"].forEach(function (id) {
+        document.getElementById(id).onchange = renderJobTable;
+    });
+    renderJobTable();
+}
+
+function renderJobTable() {
+    var team = document.getElementById("fTeam").value;
+    var user = document.getElementById("fUser").value;
+    var province = document.getElementById("fProvince").value;
+    var status = document.getElementById("fStatus").value;
+
+    var rows = state.model.assigned.filter(function (row) {
+        if (team && row.team !== team) return false;
+        if (user && row.userName !== user) return false;
+        if (province && row.province !== province) return false;
+        if (status && row.statusLabel !== status) return false;
+        return true;
+    });
+    rows.sort(function (a, b) {
+        return a.prioritySort - b.prioritySort || (a.jobId < b.jobId ? -1 : 1);
+    });
+
+    document.getElementById("jobCount").textContent = "แสดง " + formatInt(Math.min(rows.length, 500)) +
+        " / " + formatInt(rows.length) + " รายการ";
+
+    var head = "<thead><tr><th>Job ID</th><th>Priority</th><th>STATUS Update</th>" +
+        "<th>จังหวัด</th><th>Assign_to_user</th><th>ทีม</th></tr></thead>";
+    var body = rows.slice(0, 500).map(function (row) {
+        var pill = row.statusKey === "completed"
+            ? '<span class="pill pass">✅ Completed</span>'
+            : (row.statusKey === "inprogress"
+                ? '<span class="pill wait">⏳ In Progress</span>'
+                : '<span class="pill miss">⚠️ ' + row.statusLabel + "</span>");
+        return "<tr><td>" + (row.jobId || "-") + "</td><td>" + row.priorityText + "</td><td>" + pill +
+            "</td><td>" + row.province + "</td><td>" + row.userName + "</td><td>" + row.team + "</td></tr>";
+    }).join("");
+    document.getElementById("tableJobs").innerHTML = head + "<tbody>" + body + "</tbody>";
+}
+
+/* ---------------------- โหลดไฟล์ ---------------------- */
+
+function loadWorkbook(file) {
+    var reader = new FileReader();
+    reader.onload = function (event) {
+        var workbook = XLSX.read(new Uint8Array(event.target.result), { type: "array" });
+        var found = readDataSheet(workbook);
+        if (!found) {
+            alert("ไม่พบชีตที่มีคอลัมน์ PROVINCE / STATUS Update / Job ID / Priority / Assign_to_user");
+            return;
+        }
+        state.fileName = file.name;
+        state.rows = toRows(found);
+        state.baseline = readBaseline(workbook);
+        state.history = readHistory(workbook);
+        document.getElementById("sourceBadge").textContent =
+            "📄 " + file.name + " • ชีต " + found.sheetName + " • " + formatInt(state.rows.length) + " แถว";
+        document.getElementById("drop").classList.add("hidden");
+        recompute();
+    };
+    reader.readAsArrayBuffer(file);
+}
+
+function recompute() {
+    if (!state.rows.length) return;
+    var targets = {
+        M: Math.max(1, Number(document.getElementById("targetM").value) || 4),
+        L: Math.max(1, Number(document.getElementById("targetL").value) || 2)
+    };
+    state.model = aggregate(state.rows, targets, state.baseline);
+    render();
+}
+
+document.getElementById("file").addEventListener("change", function (event) {
+    if (event.target.files && event.target.files[0]) loadWorkbook(event.target.files[0]);
+});
+["targetM", "targetL"].forEach(function (id) {
+    document.getElementById(id).addEventListener("change", recompute);
+});
+
+var drop = document.getElementById("drop");
+["dragenter", "dragover"].forEach(function (name) {
+    document.addEventListener(name, function (event) {
+        event.preventDefault();
+        drop.classList.add("hot");
+    });
+});
+["dragleave", "drop"].forEach(function (name) {
+    document.addEventListener(name, function (event) {
+        event.preventDefault();
+        if (name === "dragleave" && event.relatedTarget) return;
+        drop.classList.remove("hot");
+    });
+});
+document.addEventListener("drop", function (event) {
+    if (event.dataTransfer && event.dataTransfer.files[0]) loadWorkbook(event.dataTransfer.files[0]);
+});
+
+document.getElementById("theme").addEventListener("click", function () {
+    var root = document.documentElement;
+    var dark = root.getAttribute("data-theme") === "dark"
+        || (root.getAttribute("data-theme") !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
+    root.setAttribute("data-theme", dark ? "light" : "dark");
+    if (state.model) render();
+});
+
+document.getElementById("pdf").addEventListener("click", function () {
+    if (typeof html2pdf === "undefined") { window.print(); return; }
+    var stamp = new Date().toISOString().slice(0, 10);
+    html2pdf().set({
+        margin: 8,
+        filename: "NQM_Daily_KPI_" + stamp + ".pdf",
+        image: { type: "jpeg", quality: .96 },
+        html2canvas: { scale: 2, useCORS: true, backgroundColor: css("--page") },
+        jsPDF: { unit: "mm", format: "a3", orientation: "portrait" },
+        pagebreak: { mode: ["css", "legacy"] }
+    }).from(document.getElementById("report")).save();
+});
+
+if (typeof XLSX === "undefined") {
+    document.getElementById("drop").innerHTML =
+        "<h2>โหลดไลบรารีไม่สำเร็จ</h2><p>เครื่องนี้เปิด cdnjs.cloudflare.com ไม่ได้ " +
+        "ให้ดาวน์โหลด xlsx.full.min.js, chart.umd.min.js และ html2pdf.bundle.min.js " +
+        "มาไว้ข้างไฟล์นี้ แล้วแก้ src ใน &lt;script&gt; ให้ชี้ไฟล์ในเครื่อง</p>";
+}
+</script>
+</body>
+</html>

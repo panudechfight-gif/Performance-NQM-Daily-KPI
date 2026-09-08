@@ -1,0 +1,504 @@
+{
+  "$schema": "https://adaptivecards.io/schemas/adaptive-card.json",
+  "type": "AdaptiveCard",
+  "version": "1.5",
+  "fallbackText": "NQM Daily KPI — กรุณาเปิดด้วย Microsoft Teams เวอร์ชันล่าสุด",
+  "msteams": {
+    "width": "Full"
+  },
+  "body": [
+    {
+      "type": "Container",
+      "style": "emphasis",
+      "bleed": true,
+      "items": [
+        {
+          "type": "ColumnSet",
+          "columns": [
+            {
+              "type": "Column",
+              "width": "stretch",
+              "items": [
+                {
+                  "type": "TextBlock",
+                  "text": "📡 NQM Daily KPI — Optimize Team",
+                  "wrap": true,
+                  "size": "Large",
+                  "weight": "Bolder",
+                  "color": "Accent",
+                  "spacing": "None"
+                },
+                {
+                  "type": "TextBlock",
+                  "text": "🌅 รอบเช้า ก่อนเริ่มงาน • รอบข้อมูล 08/09/2026",
+                  "wrap": true,
+                  "size": "Small",
+                  "isSubtle": true,
+                  "spacing": "None"
+                }
+              ]
+            },
+            {
+              "type": "Column",
+              "width": "auto",
+              "items": [
+                {
+                  "type": "TextBlock",
+                  "text": "🎯 M ≥ 4 • L ≥ 2",
+                  "size": "Small",
+                  "weight": "Bolder",
+                  "color": "Good",
+                  "horizontalAlignment": "Right"
+                },
+                {
+                  "type": "TextBlock",
+                  "text": "⏱ 08/09/2026 08:00",
+                  "size": "Small",
+                  "isSubtle": true,
+                  "horizontalAlignment": "Right",
+                  "spacing": "None"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "TextBlock",
+          "text": "เริ่มวันใหม่ที่ 0/target — รายการด้านล่างคือคิวงานที่ต้องปิดวันนี้",
+          "wrap": true,
+          "size": "Small",
+          "spacing": "Small"
+        }
+      ]
+    },
+    {
+      "type": "Container",
+      "separator": true,
+      "spacing": "Medium",
+      "items": [
+        {
+          "type": "TextBlock",
+          "text": "📊 ① ภาพรวมประจำวัน",
+          "wrap": true,
+          "weight": "Bolder",
+          "color": "Accent"
+        },
+        {
+          "type": "ColumnSet",
+          "columns": [
+            {
+              "type": "Column",
+              "width": "stretch",
+              "items": [
+                {
+                  "type": "TextBlock",
+                  "text": "📦 งานทั้งหมด",
+                  "wrap": true,
+                  "size": "Small",
+                  "isSubtle": true,
+                  "spacing": "None"
+                },
+                {
+                  "type": "TextBlock",
+                  "text": "841",
+                  "size": "Large",
+                  "weight": "Bolder",
+                  "color": "Default",
+                  "spacing": "None"
+                }
+              ]
+            },
+            {
+              "type": "Column",
+              "width": "stretch",
+              "items": [
+                {
+                  "type": "TextBlock",
+                  "text": "✅ Completed",
+                  "wrap": true,
+                  "size": "Small",
+                  "isSubtle": true,
+                  "spacing": "None"
+                },
+                {
+                  "type": "TextBlock",
+                  "text": "702",
+                  "size": "Large",
+                  "weight": "Bolder",
+                  "color": "Good",
+                  "spacing": "None"
+                }
+              ]
+            },
+            {
+              "type": "Column",
+              "width": "stretch",
+              "items": [
+                {
+                  "type": "TextBlock",
+                  "text": "⏳ In Progress",
+                  "wrap": true,
+                  "size": "Small",
+                  "isSubtle": true,
+                  "spacing": "None"
+                },
+                {
+                  "type": "TextBlock",
+                  "text": "136",
+                  "size": "Large",
+                  "weight": "Bolder",
+                  "color": "Warning",
+                  "spacing": "None"
+                }
+              ]
+            },
+            {
+              "type": "Column",
+              "width": "stretch",
+              "items": [
+                {
+                  "type": "TextBlock",
+                  "text": "🎯 %สำเร็จ",
+                  "wrap": true,
+                  "size": "Small",
+                  "isSubtle": true,
+                  "spacing": "None"
+                },
+                {
+                  "type": "TextBlock",
+                  "text": "84%",
+                  "size": "Large",
+                  "weight": "Bolder",
+                  "color": "Accent",
+                  "spacing": "None"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "TextBlock",
+          "text": "🌅 Job/day วันนี้ **0/30**  •  👥 ผ่านเป้า **0/10 คน**  •  🗺️ 11 จังหวัด",
+          "spacing": "Small",
+          "color": "Default"
+        },
+        {
+          "type": "TextBlock",
+          "text": "🧮 สูตร: Assign_to_user → Scan → STATUS Update → Job ID + Priority",
+          "size": "Small",
+          "isSubtle": true,
+          "spacing": "Small"
+        }
+      ]
+    },
+    {
+      "type": "Container",
+      "separator": true,
+      "spacing": "Medium",
+      "items": [
+        {
+          "type": "TextBlock",
+          "text": "🏷️ ② เป้าหมาย job/day ราย Team",
+          "wrap": true,
+          "weight": "Bolder",
+          "color": "Accent"
+        },
+        {
+          "type": "ColumnSet",
+          "separator": true,
+          "spacing": "Small",
+          "columns": [
+            {
+              "type": "Column",
+              "width": 46,
+              "items": [
+                {
+                  "type": "TextBlock",
+                  "text": "🅼 **Optimize (M)**\n\nเป้า 4 job/day • 5 คน",
+                  "size": "Small"
+                }
+              ]
+            },
+            {
+              "type": "Column",
+              "width": 30,
+              "items": [
+                {
+                  "type": "TextBlock",
+                  "text": "▱▱▱▱▱\n\n**0/20** job",
+                  "size": "Small",
+                  "horizontalAlignment": "Right",
+                  "color": "Default"
+                }
+              ]
+            },
+            {
+              "type": "Column",
+              "width": 24,
+              "items": [
+                {
+                  "type": "TextBlock",
+                  "text": "ผ่านเป้า\n\n**0/5 คน**",
+                  "size": "Small",
+                  "horizontalAlignment": "Right",
+                  "color": "Warning"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "ColumnSet",
+          "separator": true,
+          "spacing": "Small",
+          "columns": [
+            {
+              "type": "Column",
+              "width": 46,
+              "items": [
+                {
+                  "type": "TextBlock",
+                  "text": "🅻 **Optimize (L)**\n\nเป้า 2 job/day • 5 คน",
+                  "size": "Small"
+                }
+              ]
+            },
+            {
+              "type": "Column",
+              "width": 30,
+              "items": [
+                {
+                  "type": "TextBlock",
+                  "text": "▱▱▱▱▱\n\n**0/10** job",
+                  "size": "Small",
+                  "horizontalAlignment": "Right",
+                  "color": "Default"
+                }
+              ]
+            },
+            {
+              "type": "Column",
+              "width": 24,
+              "items": [
+                {
+                  "type": "TextBlock",
+                  "text": "ผ่านเป้า\n\n**0/5 คน**",
+                  "size": "Small",
+                  "horizontalAlignment": "Right",
+                  "color": "Warning"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "Container",
+      "separator": true,
+      "spacing": "Medium",
+      "items": [
+        {
+          "type": "TextBlock",
+          "text": "✅ ③ Check list ราย User เทียบเป้า job/day",
+          "wrap": true,
+          "weight": "Bolder",
+          "color": "Accent"
+        },
+        {
+          "type": "TextBlock",
+          "text": "เริ่มวันที่ 0/target ทุกคน — ติดตามผลอีกครั้งในรอบค่ำ",
+          "size": "Small",
+          "isSubtle": true,
+          "spacing": "None"
+        },
+        {
+          "type": "TextBlock",
+          "text": "🅼 **Optimize (M)** — เป้า 4 job/day — ผ่าน 0/5 คน\n\n⬜ Nqmoptsskystxnaruenart **0/4** ▱▱▱▱▱ รอผลรอบค่ำ\n\n⬜ NqmoptubnacrxSutthisak **0/4** ▱▱▱▱▱ รอผลรอบค่ำ\n\n⬜ NqmoptksnxNathapong **0/4** ▱▱▱▱▱ รอผลรอบค่ำ\n\n⬜ Nqmoptsnkxkritsada **0/4** ▱▱▱▱▱ รอผลรอบค่ำ\n\n⬜ Nqmoptleinlpxwarut **0/4** ▱▱▱▱▱ รอผลรอบค่ำ",
+          "wrap": true,
+          "size": "Small",
+          "spacing": "Small",
+          "separator": true
+        },
+        {
+          "type": "TextBlock",
+          "text": "🅻 **Optimize (L)** — เป้า 2 job/day — ผ่าน 0/5 คน\n\n⬜ NqmoptnmacpmxKittisak **0/2** ▱▱▱▱▱ รอผลรอบค่ำ\n\n⬜ Nqmoptnmaxtianchai **0/2** ▱▱▱▱▱ รอผลรอบค่ำ\n\n⬜ Nqmoptleinlpxtaweesak **0/2** ▱▱▱▱▱ รอผลรอบค่ำ\n\n⬜ NqmoptsskystxWarawut **0/2** ▱▱▱▱▱ รอผลรอบค่ำ\n\n⬜ NqmoptsnkxChettha **0/2** ▱▱▱▱▱ รอผลรอบค่ำ",
+          "wrap": true,
+          "size": "Small",
+          "spacing": "Small",
+          "separator": true
+        }
+      ]
+    },
+    {
+      "type": "Container",
+      "separator": true,
+      "spacing": "Medium",
+      "items": [
+        {
+          "type": "TextBlock",
+          "text": "📋 ④ คิวงานที่ต้องปิดวันนี้ (In Progress)",
+          "wrap": true,
+          "weight": "Bolder",
+          "color": "Accent"
+        },
+        {
+          "type": "TextBlock",
+          "text": "เรียงตาม Priority • รูปแบบ: Job ID — Priority — จังหวัด",
+          "size": "Small",
+          "isSubtle": true,
+          "spacing": "None"
+        },
+        {
+          "type": "TextBlock",
+          "text": "👤 **Nqmoptsskystxnaruenart** (M) • ⏳ 2 งาน • ศรีสะเกษ\n\n• JB26-1681050 — ศรีสะเกษ\n\n• JB26-1681051 — ศรีสะเกษ",
+          "wrap": true,
+          "size": "Small",
+          "spacing": "Small"
+        },
+        {
+          "type": "TextBlock",
+          "text": "👤 **NqmoptubnacrxSutthisak** (M) • ⏳ 5 งาน • ศรีสะเกษ, อุบลราชธานี\n\n• JB26-1491130 — อุบลราชธานี\n\n• JB26-1712866 — ศรีสะเกษ\n\n• JB26-1712867 — ศรีสะเกษ\n\n• JB26-1712868 — ศรีสะเกษ\n\n• JB26-1713191 — ศรีสะเกษ",
+          "wrap": true,
+          "size": "Small",
+          "spacing": "Small"
+        },
+        {
+          "type": "TextBlock",
+          "text": "👤 **NqmoptksnxNathapong** (M) • ⏳ 24 งาน • กาฬสินธุ์\n\n• JB26-1645220 — กาฬสินธุ์\n\n• JB26-1681064 — กาฬสินธุ์\n\n• JB26-1681075 — กาฬสินธุ์\n\n• JB26-1681076 — กาฬสินธุ์\n\n• JB26-1681077 — กาฬสินธุ์\n\n• … อีก 19 งาน",
+          "wrap": true,
+          "size": "Small",
+          "spacing": "Small"
+        },
+        {
+          "type": "TextBlock",
+          "text": "👤 **Nqmoptsnkxkritsada** (M) • ⏳ 31 งาน • สกลนคร\n\n• JB26-1509151 — สกลนคร\n\n• JB26-1681098 — สกลนคร\n\n• JB26-1681099 — สกลนคร\n\n• JB26-1681100 — สกลนคร\n\n• JB26-1681101 — สกลนคร\n\n• … อีก 26 งาน",
+          "wrap": true,
+          "size": "Small",
+          "spacing": "Small"
+        },
+        {
+          "type": "TextBlock",
+          "text": "👤 **Nqmoptleinlpxwarut** (M) • ⏳ 42 งาน • เลย, หนองบัวลำภู\n\n• JB26-1876426 — P1 — เลย\n\n• JB26-1876427 — P1 — เลย\n\n• JB26-1876428 — P1 — เลย\n\n• JB26-1654682 — หนองบัวลำภู\n\n• JB26-1654683 — หนองบัวลำภู\n\n• … อีก 37 งาน",
+          "wrap": true,
+          "size": "Small",
+          "spacing": "Small"
+        },
+        {
+          "type": "TextBlock",
+          "text": "👤 **NqmoptnmacpmxKittisak** (L) • ⏳ 2 งาน • ชัยภูมิ\n\n• JB26-1882170 — อ้างอิง Job หลัก JB26-1468024(รื้อถอน 1) — ชัยภูมิ\n\n• JB26-1882184 — อ้างอิง Job หลัก JB26-1468024(รื้อถอน 2) — ชัยภูมิ",
+          "wrap": true,
+          "size": "Small",
+          "spacing": "Small"
+        },
+        {
+          "type": "TextBlock",
+          "text": "👤 **Nqmoptnmaxtianchai** (L) • ⏳ 9 งาน • นครราชสีมา, ไม่ระบุจังหวัด\n\n• JB26-1851990 — WR CUT — นครราชสีมา\n\n• JB26-1878649 — WR CUT — นครราชสีมา\n\n• JB26-1888236 — อ้างอิง JB26-1467172 (รื้อถอน) — ไม่ระบุจังหวัด\n\n• JB26-1896267 — อ้างอิง JB26-1662096(รื้อถอน1) — นครราชสีมา\n\n• JB26-1896320 — อ้างอิง JB26-1662096(รื้อถอน2) — นครราชสีมา\n\n• … อีก 4 งาน",
+          "wrap": true,
+          "size": "Small",
+          "spacing": "Small"
+        },
+        {
+          "type": "TextBlock",
+          "text": "👤 **Nqmoptleinlpxtaweesak** (L) • ⏳ 5 งาน • หนองบัวลำภู, เลย\n\n• JB26-1467141 — P1 — เลย\n\n• JB26-1836945 — P1 — หนองบัวลำภู\n\n• JB26-1467126 — P2 — หนองบัวลำภู\n\n• JB26-1908738 — อ้างอิง JB26-1840335 — หนองบัวลำภู\n\n• JB26-1908771 — อ้างอิง(2) JB26-1840335 — หนองบัวลำภู",
+          "wrap": true,
+          "size": "Small",
+          "spacing": "Small"
+        },
+        {
+          "type": "TextBlock",
+          "text": "👤 **NqmoptsskystxWarawut** (L) • ⏳ 7 งาน • ศรีสะเกษ, อำนาจเจริญ\n\n• JB26-1467066 — P1 — ศรีสะเกษ\n\n• JB26-1467068 — P3 — ศรีสะเกษ\n\n• JB26-1825447 — Job อ้างอิง(2) JB26-1820828 — อำนาจเจริญ\n\n• JB26-1825581 — Job อ้างอิง(3) JB26-1820828 — อำนาจเจริญ\n\n• JB26-1652974 — ศรีสะเกษ\n\n• … อีก 2 งาน",
+          "wrap": true,
+          "size": "Small",
+          "spacing": "Small"
+        },
+        {
+          "type": "TextBlock",
+          "text": "👤 **NqmoptsnkxChettha** (L) • ⏳ 12 งาน • สกลนคร\n\n• JB26-1467193 — P1 — สกลนคร\n\n• JB26-1509893 — P1 — สกลนคร\n\n• JB26-1509905 — P1 — สกลนคร\n\n• JB26-1509906 — P1 — สกลนคร\n\n• JB26-1467151 — P2 — สกลนคร\n\n• … อีก 7 งาน",
+          "wrap": true,
+          "size": "Small",
+          "spacing": "Small"
+        }
+      ]
+    },
+    {
+      "type": "Container",
+      "separator": true,
+      "spacing": "Medium",
+      "items": [
+        {
+          "type": "TextBlock",
+          "text": "🗺️ ⑤ สรุปราย Province แยกตาม User",
+          "wrap": true,
+          "weight": "Bolder",
+          "color": "Accent"
+        },
+        {
+          "type": "TextBlock",
+          "text": "แสดง 11/11 จังหวัด • งาน / ✅ Completed / ⏳ In Progress",
+          "size": "Small",
+          "isSubtle": true,
+          "spacing": "None"
+        },
+        {
+          "type": "TextBlock",
+          "text": "📍 **เลย** 149 งาน • ✅ 120 • ⏳ 29 • 81%\n\n↳ Nqmoptleinlpxwarut(M) 129 ✅101 ⏳28 · Nqmoptleinlpxtaweesak(L) 20 ✅19 ⏳1\n\n📍 **สกลนคร** 147 งาน • ✅ 104 • ⏳ 43 • 71%\n\n↳ Nqmoptsnkxkritsada(M) 114 ✅83 ⏳31 · NqmoptsnkxChettha(L) 33 ✅21 ⏳12\n\n📍 **ศรีสะเกษ** 133 งาน • ✅ 123 • ⏳ 10 • 93%\n\n↳ Nqmoptsskystxnaruenart(M) 111 ✅109 ⏳2 · NqmoptsskystxWarawut(L) 17 ✅13 ⏳4 · NqmoptubnacrxSutthisak(M) 5 ✅1 ⏳4\n\n📍 **อุบลราชธานี** 132 งาน • ✅ 131 • ⏳ 1 • 99%\n\n↳ NqmoptubnacrxSutthisak(M) 131 ✅130 ⏳1 · NqmoptsskystxWarawut(L) 1 ✅1 ⏳0\n\n📍 **กาฬสินธุ์** 117 งาน • ✅ 93 • ⏳ 24 • 80%\n\n↳ NqmoptksnxNathapong(M) 117 ✅93 ⏳24\n\n📍 **นครราชสีมา** 90 งาน • ✅ 83 • ⏳ 5 • 92%\n\n↳ Nqmoptnmaxtianchai(L) 90 ✅83 ⏳5\n\n📍 **ชัยภูมิ** 25 งาน • ✅ 23 • ⏳ 2 • 92%\n\n↳ NqmoptnmacpmxKittisak(L) 25 ✅23 ⏳2\n\n📍 **หนองบัวลำภู** 23 งาน • ✅ 5 • ⏳ 18 • 22%\n\n↳ Nqmoptleinlpxwarut(M) 14 ✅0 ⏳14 · Nqmoptleinlpxtaweesak(L) 9 ✅5 ⏳4\n\n📍 **ยโสธร** 16 งาน • ✅ 16 • ⏳ 0 • 100%\n\n↳ Nqmoptsskystxnaruenart(M) 11 ✅11 ⏳0 · NqmoptsskystxWarawut(L) 5 ✅5 ⏳0\n\n📍 **อำนาจเจริญ** 6 งาน • ✅ 3 • ⏳ 3 • 50%\n\n↳ NqmoptsskystxWarawut(L) 4 ✅1 ⏳3 · NqmoptubnacrxSutthisak(M) 2 ✅2 ⏳0\n\n📍 **ไม่ระบุจังหวัด** 3 งาน • ✅ 1 • ⏳ 1 • 33%\n\n↳ Nqmoptnmaxtianchai(L) 2 ✅0 ⏳1 · NqmoptsnkxChettha(L) 1 ✅1 ⏳0",
+          "wrap": true,
+          "size": "Small",
+          "spacing": "Small"
+        }
+      ]
+    },
+    {
+      "type": "Container",
+      "separator": true,
+      "spacing": "Medium",
+      "items": [
+        {
+          "type": "TextBlock",
+          "text": "🗂️ อ่าน 21,468 แถว • มีผู้รับผิดชอบ 841 แถว • ไม่ระบุผู้รับผิดชอบ 20,622 แถว",
+          "wrap": true,
+          "size": "Small",
+          "isSubtle": true,
+          "spacing": "None"
+        },
+        {
+          "type": "TextBlock",
+          "text": "🧷 บันทึก baseline ของวันนี้แล้ว ทุกทีมเริ่มที่ 0/target",
+          "wrap": true,
+          "size": "Small",
+          "isSubtle": true,
+          "spacing": "None"
+        },
+        {
+          "type": "TextBlock",
+          "text": "⚠️ ข้อควรตรวจสอบ: Job ID ซ้ำของ user เดิม 5 รายการ (นับให้ครั้งเดียว) • PROVINCE ว่างหรือ #N/A 3 แถว จัดเข้ากลุ่ม ไม่ระบุจังหวัด • STATUS Update ไม่ใช่ Completed/In Progress 3 แถว",
+          "wrap": true,
+          "size": "Small",
+          "color": "Warning",
+          "spacing": "Small"
+        },
+        {
+          "type": "TextBlock",
+          "text": "Excel Online • ชีต Sheet1",
+          "wrap": true,
+          "size": "Small",
+          "isSubtle": true,
+          "spacing": "Small"
+        }
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "type": "Action.OpenUrl",
+      "title": "📊 Dashboard",
+      "url": "https://www.office.com/launch/excel"
+    },
+    {
+      "type": "Action.OpenUrl",
+      "title": "📁 ไฟล์ต้นทาง",
+      "url": "https://www.office.com/launch/excel"
+    }
+  ]
+}
