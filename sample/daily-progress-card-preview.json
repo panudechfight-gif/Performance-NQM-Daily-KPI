@@ -1,0 +1,1761 @@
+{
+  "$schema": "https://adaptivecards.io/schemas/adaptive-card.json",
+  "type": "AdaptiveCard",
+  "version": "1.5",
+  "fallbackText": "Daily KPI OSP Improvement NER — กรุณาเปิดด้วย Microsoft Teams เวอร์ชันล่าสุด",
+  "msteams": {
+    "width": "Full"
+  },
+  "body": [
+    {
+      "type": "Container",
+      "style": "emphasis",
+      "bleed": true,
+      "items": [
+        {
+          "type": "ColumnSet",
+          "columns": [
+            {
+              "type": "Column",
+              "width": "auto",
+              "items": [
+                {
+                  "type": "TextBlock",
+                  "text": "🌙",
+                  "size": "ExtraLarge",
+                  "spacing": "None"
+                }
+              ]
+            },
+            {
+              "type": "Column",
+              "width": "stretch",
+              "items": [
+                {
+                  "type": "TextBlock",
+                  "text": "🌙 สรุปผลเย็น — OSP Improvement NER",
+                  "wrap": true,
+                  "size": "Large",
+                  "weight": "Bolder",
+                  "spacing": "None"
+                },
+                {
+                  "type": "TextBlock",
+                  "text": "รอบข้อมูล 2026-09-09 • กะ Evening • อัปเดต 11:33 น. • SLA ≥ 80%",
+                  "wrap": true,
+                  "size": "Small",
+                  "isSubtle": true,
+                  "spacing": "None"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "Container",
+      "items": [
+        {
+          "type": "TextBlock",
+          "text": "📊 ① KPI ภาพรวม",
+          "wrap": true,
+          "weight": "Bolder",
+          "color": "Accent",
+          "size": "Medium"
+        },
+        {
+          "type": "ColumnSet",
+          "targetWidth": "atLeast:standard",
+          "columns": [
+            {
+              "type": "Column",
+              "width": "stretch",
+              "items": [
+                {
+                  "type": "TextBlock",
+                  "text": "📦 งานทั้งหมด",
+                  "wrap": true,
+                  "size": "Small",
+                  "isSubtle": true,
+                  "spacing": "None"
+                },
+                {
+                  "type": "TextBlock",
+                  "text": "796",
+                  "size": "Large",
+                  "weight": "Bolder",
+                  "color": "Default",
+                  "spacing": "None"
+                }
+              ]
+            },
+            {
+              "type": "Column",
+              "width": "stretch",
+              "items": [
+                {
+                  "type": "TextBlock",
+                  "text": "✅ Completed",
+                  "wrap": true,
+                  "size": "Small",
+                  "isSubtle": true,
+                  "spacing": "None"
+                },
+                {
+                  "type": "TextBlock",
+                  "text": "367",
+                  "size": "Large",
+                  "weight": "Bolder",
+                  "color": "Good",
+                  "spacing": "None"
+                }
+              ]
+            },
+            {
+              "type": "Column",
+              "width": "stretch",
+              "items": [
+                {
+                  "type": "TextBlock",
+                  "text": "⏳ In progress",
+                  "wrap": true,
+                  "size": "Small",
+                  "isSubtle": true,
+                  "spacing": "None"
+                },
+                {
+                  "type": "TextBlock",
+                  "text": "429",
+                  "size": "Large",
+                  "weight": "Bolder",
+                  "color": "Warning",
+                  "spacing": "None"
+                }
+              ]
+            },
+            {
+              "type": "Column",
+              "width": "stretch",
+              "items": [
+                {
+                  "type": "TextBlock",
+                  "text": "🎯 ปิดวันนี้",
+                  "wrap": true,
+                  "size": "Small",
+                  "isSubtle": true,
+                  "spacing": "None"
+                },
+                {
+                  "type": "TextBlock",
+                  "text": "81",
+                  "size": "Large",
+                  "weight": "Bolder",
+                  "color": "Accent",
+                  "spacing": "None"
+                }
+              ]
+            },
+            {
+              "type": "Column",
+              "width": "stretch",
+              "items": [
+                {
+                  "type": "TextBlock",
+                  "text": "🚨 ค้างอัปเดต",
+                  "wrap": true,
+                  "size": "Small",
+                  "isSubtle": true,
+                  "spacing": "None"
+                },
+                {
+                  "type": "TextBlock",
+                  "text": "132",
+                  "size": "Large",
+                  "weight": "Bolder",
+                  "color": "Attention",
+                  "spacing": "None"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "Container",
+          "targetWidth": "atMost:narrow",
+          "items": [
+            {
+              "type": "ColumnSet",
+              "columns": [
+                {
+                  "type": "Column",
+                  "width": "stretch",
+                  "items": [
+                    {
+                      "type": "TextBlock",
+                      "text": "📦 งานทั้งหมด",
+                      "wrap": true,
+                      "size": "Small",
+                      "isSubtle": true,
+                      "spacing": "None"
+                    },
+                    {
+                      "type": "TextBlock",
+                      "text": "796",
+                      "size": "Large",
+                      "weight": "Bolder",
+                      "color": "Default",
+                      "spacing": "None"
+                    }
+                  ]
+                },
+                {
+                  "type": "Column",
+                  "width": "stretch",
+                  "items": [
+                    {
+                      "type": "TextBlock",
+                      "text": "✅ Completed",
+                      "wrap": true,
+                      "size": "Small",
+                      "isSubtle": true,
+                      "spacing": "None"
+                    },
+                    {
+                      "type": "TextBlock",
+                      "text": "367",
+                      "size": "Large",
+                      "weight": "Bolder",
+                      "color": "Good",
+                      "spacing": "None"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "ColumnSet",
+              "columns": [
+                {
+                  "type": "Column",
+                  "width": "stretch",
+                  "items": [
+                    {
+                      "type": "TextBlock",
+                      "text": "⏳ In progress",
+                      "wrap": true,
+                      "size": "Small",
+                      "isSubtle": true,
+                      "spacing": "None"
+                    },
+                    {
+                      "type": "TextBlock",
+                      "text": "429",
+                      "size": "Large",
+                      "weight": "Bolder",
+                      "color": "Warning",
+                      "spacing": "None"
+                    }
+                  ]
+                },
+                {
+                  "type": "Column",
+                  "width": "stretch",
+                  "items": [
+                    {
+                      "type": "TextBlock",
+                      "text": "🎯 ปิดวันนี้",
+                      "wrap": true,
+                      "size": "Small",
+                      "isSubtle": true,
+                      "spacing": "None"
+                    },
+                    {
+                      "type": "TextBlock",
+                      "text": "81",
+                      "size": "Large",
+                      "weight": "Bolder",
+                      "color": "Accent",
+                      "spacing": "None"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "ColumnSet",
+              "columns": [
+                {
+                  "type": "Column",
+                  "width": "stretch",
+                  "items": [
+                    {
+                      "type": "TextBlock",
+                      "text": "🚨 ค้างอัปเดต",
+                      "wrap": true,
+                      "size": "Small",
+                      "isSubtle": true,
+                      "spacing": "None"
+                    },
+                    {
+                      "type": "TextBlock",
+                      "text": "132",
+                      "size": "Large",
+                      "weight": "Bolder",
+                      "color": "Attention",
+                      "spacing": "None"
+                    }
+                  ]
+                },
+                {
+                  "type": "Column",
+                  "width": "stretch",
+                  "items": [
+                    {
+                      "type": "TextBlock",
+                      "text": "📈 % Complete",
+                      "wrap": true,
+                      "size": "Small",
+                      "isSubtle": true,
+                      "spacing": "None"
+                    },
+                    {
+                      "type": "TextBlock",
+                      "text": "46.1%",
+                      "size": "Large",
+                      "weight": "Bolder",
+                      "color": "Accent",
+                      "spacing": "None"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "TextBlock",
+          "text": "📈 อัตราสำเร็จสะสม 46.1% • 🎯 Target team รวม 58 job/วัน • 👥 19 คน / 2 ทีม • ✅ ผ่านเป้าวันนี้ 14/19 คน",
+          "wrap": true,
+          "size": "Small",
+          "isSubtle": true,
+          "spacing": "Small"
+        }
+      ]
+    },
+    {
+      "type": "Container",
+      "items": [
+        {
+          "type": "TextBlock",
+          "text": "🚨 ② Affected Users Missing Update \"Sum_progress\"",
+          "wrap": true,
+          "weight": "Bolder",
+          "color": "Attention",
+          "size": "Medium",
+          "separator": true,
+          "spacing": "Medium"
+        },
+        {
+          "type": "ColumnSet",
+          "columns": [
+            {
+              "type": "Column",
+              "width": "stretch",
+              "items": [
+                {
+                  "type": "TextBlock",
+                  "text": "⚠️ Total Diff",
+                  "wrap": true,
+                  "size": "Small",
+                  "isSubtle": true,
+                  "spacing": "None"
+                },
+                {
+                  "type": "TextBlock",
+                  "text": "197",
+                  "size": "Large",
+                  "weight": "Bolder",
+                  "color": "Attention",
+                  "spacing": "None"
+                }
+              ]
+            },
+            {
+              "type": "Column",
+              "width": "stretch",
+              "items": [
+                {
+                  "type": "TextBlock",
+                  "text": "🔵 Completed → Open",
+                  "wrap": true,
+                  "size": "Small",
+                  "isSubtle": true,
+                  "spacing": "None"
+                },
+                {
+                  "type": "TextBlock",
+                  "text": "65",
+                  "size": "Large",
+                  "weight": "Bolder",
+                  "color": "Accent",
+                  "spacing": "None"
+                }
+              ]
+            },
+            {
+              "type": "Column",
+              "width": "stretch",
+              "items": [
+                {
+                  "type": "TextBlock",
+                  "text": "🔴 In Progress → Completed",
+                  "wrap": true,
+                  "size": "Small",
+                  "isSubtle": true,
+                  "spacing": "None"
+                },
+                {
+                  "type": "TextBlock",
+                  "text": "132",
+                  "size": "Large",
+                  "weight": "Bolder",
+                  "color": "Attention",
+                  "spacing": "None"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "TextBlock",
+          "text": "👥 กระทบ 22 Owner • ⛔ ไม่มีเจ้าของใน master 26 job • เกณฑ์: In Progress ที่มีวันปิดงานแล้ว = ต้องอัปเดตเป็น Completed • Completed ที่ยังไม่มีวันปิดงาน = ปิดไม่สมบูรณ์",
+          "wrap": true,
+          "size": "Small",
+          "isSubtle": true,
+          "spacing": "Small"
+        },
+        {
+          "type": "Chart.HorizontalBar",
+          "title": "Top ค้างอัปเดต In Progress → Completed",
+          "xAxisTitle": "จำนวน job",
+          "colorSet": "categorical",
+          "targetWidth": "atLeast:standard",
+          "data": [
+            {
+              "x": "(M) NqmoptxxxChalerm · 9",
+              "y": 9
+            },
+            {
+              "x": "(M) NqmoptxxxOutsid… · 9",
+              "y": 9
+            },
+            {
+              "x": "(M) NqmoptudnxSomch… · 7",
+              "y": 7
+            },
+            {
+              "x": "(M) NqmoptxxxEkkarat · 7",
+              "y": 7
+            },
+            {
+              "x": "(L) NqmoptxxxFoifon · 9",
+              "y": 9
+            },
+            {
+              "x": "(L) Nqmoptleinlpxta… · 8",
+              "y": 8
+            },
+            {
+              "x": "(L) NqmoptxxxBordin · 8",
+              "y": 8
+            },
+            {
+              "x": "(M) NqmoptxxxGrit · 8",
+              "y": 8
+            }
+          ],
+          "fallback": {
+            "type": "TextBlock",
+            "text": "ดูรายชื่อด้านล่าง",
+            "size": "Small",
+            "isSubtle": true
+          }
+        },
+        {
+          "type": "ColumnSet",
+          "separator": true,
+          "spacing": "Small",
+          "columns": [
+            {
+              "type": "Column",
+              "width": 46,
+              "items": [
+                {
+                  "type": "TextBlock",
+                  "text": "User / Owner",
+                  "size": "Small",
+                  "weight": "Bolder",
+                  "isSubtle": true
+                }
+              ]
+            },
+            {
+              "type": "Column",
+              "width": 18,
+              "items": [
+                {
+                  "type": "TextBlock",
+                  "text": "Diff",
+                  "size": "Small",
+                  "weight": "Bolder",
+                  "isSubtle": true,
+                  "horizontalAlignment": "Right"
+                }
+              ]
+            },
+            {
+              "type": "Column",
+              "width": 18,
+              "items": [
+                {
+                  "type": "TextBlock",
+                  "text": "C→O",
+                  "size": "Small",
+                  "weight": "Bolder",
+                  "isSubtle": true,
+                  "horizontalAlignment": "Right"
+                }
+              ]
+            },
+            {
+              "type": "Column",
+              "width": 18,
+              "items": [
+                {
+                  "type": "TextBlock",
+                  "text": "IP→C",
+                  "size": "Small",
+                  "weight": "Bolder",
+                  "isSubtle": true,
+                  "horizontalAlignment": "Right"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "ColumnSet",
+          "columns": [
+            {
+              "type": "Column",
+              "width": 46,
+              "items": [
+                {
+                  "type": "TextBlock",
+                  "text": "👤 (M) NqmoptxxxChalerm",
+                  "size": "Small",
+                  "weight": "Bolder"
+                }
+              ]
+            },
+            {
+              "type": "Column",
+              "width": 18,
+              "items": [
+                {
+                  "type": "TextBlock",
+                  "text": "14",
+                  "size": "Small",
+                  "weight": "Bolder",
+                  "horizontalAlignment": "Right"
+                }
+              ]
+            },
+            {
+              "type": "Column",
+              "width": 18,
+              "items": [
+                {
+                  "type": "TextBlock",
+                  "text": "5",
+                  "size": "Small",
+                  "horizontalAlignment": "Right",
+                  "color": "Accent"
+                }
+              ]
+            },
+            {
+              "type": "Column",
+              "width": 18,
+              "items": [
+                {
+                  "type": "TextBlock",
+                  "text": "9",
+                  "size": "Small",
+                  "horizontalAlignment": "Right",
+                  "color": "Attention"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "ColumnSet",
+          "columns": [
+            {
+              "type": "Column",
+              "width": 46,
+              "items": [
+                {
+                  "type": "TextBlock",
+                  "text": "⛔ (M) NqmoptxxxOutsider1",
+                  "size": "Small",
+                  "weight": "Bolder"
+                }
+              ]
+            },
+            {
+              "type": "Column",
+              "width": 18,
+              "items": [
+                {
+                  "type": "TextBlock",
+                  "text": "12",
+                  "size": "Small",
+                  "weight": "Bolder",
+                  "horizontalAlignment": "Right"
+                }
+              ]
+            },
+            {
+              "type": "Column",
+              "width": 18,
+              "items": [
+                {
+                  "type": "TextBlock",
+                  "text": "3",
+                  "size": "Small",
+                  "horizontalAlignment": "Right",
+                  "color": "Accent"
+                }
+              ]
+            },
+            {
+              "type": "Column",
+              "width": 18,
+              "items": [
+                {
+                  "type": "TextBlock",
+                  "text": "9",
+                  "size": "Small",
+                  "horizontalAlignment": "Right",
+                  "color": "Attention"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "ColumnSet",
+          "columns": [
+            {
+              "type": "Column",
+              "width": 46,
+              "items": [
+                {
+                  "type": "TextBlock",
+                  "text": "👤 (M) NqmoptudnxSomchai",
+                  "size": "Small",
+                  "weight": "Bolder"
+                }
+              ]
+            },
+            {
+              "type": "Column",
+              "width": 18,
+              "items": [
+                {
+                  "type": "TextBlock",
+                  "text": "12",
+                  "size": "Small",
+                  "weight": "Bolder",
+                  "horizontalAlignment": "Right"
+                }
+              ]
+            },
+            {
+              "type": "Column",
+              "width": 18,
+              "items": [
+                {
+                  "type": "TextBlock",
+                  "text": "5",
+                  "size": "Small",
+                  "horizontalAlignment": "Right",
+                  "color": "Accent"
+                }
+              ]
+            },
+            {
+              "type": "Column",
+              "width": 18,
+              "items": [
+                {
+                  "type": "TextBlock",
+                  "text": "7",
+                  "size": "Small",
+                  "horizontalAlignment": "Right",
+                  "color": "Attention"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "ColumnSet",
+          "columns": [
+            {
+              "type": "Column",
+              "width": 46,
+              "items": [
+                {
+                  "type": "TextBlock",
+                  "text": "👤 (M) NqmoptxxxEkkarat",
+                  "size": "Small",
+                  "weight": "Bolder"
+                }
+              ]
+            },
+            {
+              "type": "Column",
+              "width": 18,
+              "items": [
+                {
+                  "type": "TextBlock",
+                  "text": "11",
+                  "size": "Small",
+                  "weight": "Bolder",
+                  "horizontalAlignment": "Right"
+                }
+              ]
+            },
+            {
+              "type": "Column",
+              "width": 18,
+              "items": [
+                {
+                  "type": "TextBlock",
+                  "text": "4",
+                  "size": "Small",
+                  "horizontalAlignment": "Right",
+                  "color": "Accent"
+                }
+              ]
+            },
+            {
+              "type": "Column",
+              "width": 18,
+              "items": [
+                {
+                  "type": "TextBlock",
+                  "text": "7",
+                  "size": "Small",
+                  "horizontalAlignment": "Right",
+                  "color": "Attention"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "ColumnSet",
+          "columns": [
+            {
+              "type": "Column",
+              "width": 46,
+              "items": [
+                {
+                  "type": "TextBlock",
+                  "text": "👤 (L) NqmoptxxxFoifon",
+                  "size": "Small",
+                  "weight": "Bolder"
+                }
+              ]
+            },
+            {
+              "type": "Column",
+              "width": 18,
+              "items": [
+                {
+                  "type": "TextBlock",
+                  "text": "10",
+                  "size": "Small",
+                  "weight": "Bolder",
+                  "horizontalAlignment": "Right"
+                }
+              ]
+            },
+            {
+              "type": "Column",
+              "width": 18,
+              "items": [
+                {
+                  "type": "TextBlock",
+                  "text": "1",
+                  "size": "Small",
+                  "horizontalAlignment": "Right",
+                  "color": "Accent"
+                }
+              ]
+            },
+            {
+              "type": "Column",
+              "width": 18,
+              "items": [
+                {
+                  "type": "TextBlock",
+                  "text": "9",
+                  "size": "Small",
+                  "horizontalAlignment": "Right",
+                  "color": "Attention"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "ColumnSet",
+          "columns": [
+            {
+              "type": "Column",
+              "width": 46,
+              "items": [
+                {
+                  "type": "TextBlock",
+                  "text": "👤 (L) Nqmoptleinlpxtaweesak",
+                  "size": "Small",
+                  "weight": "Bolder"
+                }
+              ]
+            },
+            {
+              "type": "Column",
+              "width": 18,
+              "items": [
+                {
+                  "type": "TextBlock",
+                  "text": "10",
+                  "size": "Small",
+                  "weight": "Bolder",
+                  "horizontalAlignment": "Right"
+                }
+              ]
+            },
+            {
+              "type": "Column",
+              "width": 18,
+              "items": [
+                {
+                  "type": "TextBlock",
+                  "text": "2",
+                  "size": "Small",
+                  "horizontalAlignment": "Right",
+                  "color": "Accent"
+                }
+              ]
+            },
+            {
+              "type": "Column",
+              "width": 18,
+              "items": [
+                {
+                  "type": "TextBlock",
+                  "text": "8",
+                  "size": "Small",
+                  "horizontalAlignment": "Right",
+                  "color": "Attention"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "ColumnSet",
+          "columns": [
+            {
+              "type": "Column",
+              "width": 46,
+              "items": [
+                {
+                  "type": "TextBlock",
+                  "text": "👤 (L) NqmoptxxxBordin",
+                  "size": "Small",
+                  "weight": "Bolder"
+                }
+              ]
+            },
+            {
+              "type": "Column",
+              "width": 18,
+              "items": [
+                {
+                  "type": "TextBlock",
+                  "text": "10",
+                  "size": "Small",
+                  "weight": "Bolder",
+                  "horizontalAlignment": "Right"
+                }
+              ]
+            },
+            {
+              "type": "Column",
+              "width": 18,
+              "items": [
+                {
+                  "type": "TextBlock",
+                  "text": "2",
+                  "size": "Small",
+                  "horizontalAlignment": "Right",
+                  "color": "Accent"
+                }
+              ]
+            },
+            {
+              "type": "Column",
+              "width": 18,
+              "items": [
+                {
+                  "type": "TextBlock",
+                  "text": "8",
+                  "size": "Small",
+                  "horizontalAlignment": "Right",
+                  "color": "Attention"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "ColumnSet",
+          "columns": [
+            {
+              "type": "Column",
+              "width": 46,
+              "items": [
+                {
+                  "type": "TextBlock",
+                  "text": "👤 (M) NqmoptxxxGrit",
+                  "size": "Small",
+                  "weight": "Bolder"
+                }
+              ]
+            },
+            {
+              "type": "Column",
+              "width": 18,
+              "items": [
+                {
+                  "type": "TextBlock",
+                  "text": "10",
+                  "size": "Small",
+                  "weight": "Bolder",
+                  "horizontalAlignment": "Right"
+                }
+              ]
+            },
+            {
+              "type": "Column",
+              "width": 18,
+              "items": [
+                {
+                  "type": "TextBlock",
+                  "text": "2",
+                  "size": "Small",
+                  "horizontalAlignment": "Right",
+                  "color": "Accent"
+                }
+              ]
+            },
+            {
+              "type": "Column",
+              "width": 18,
+              "items": [
+                {
+                  "type": "TextBlock",
+                  "text": "8",
+                  "size": "Small",
+                  "horizontalAlignment": "Right",
+                  "color": "Attention"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "ColumnSet",
+          "columns": [
+            {
+              "type": "Column",
+              "width": 46,
+              "items": [
+                {
+                  "type": "TextBlock",
+                  "text": "👤 (M) NqmoptubnacrxSutthisak",
+                  "size": "Small",
+                  "weight": "Bolder"
+                }
+              ]
+            },
+            {
+              "type": "Column",
+              "width": 18,
+              "items": [
+                {
+                  "type": "TextBlock",
+                  "text": "10",
+                  "size": "Small",
+                  "weight": "Bolder",
+                  "horizontalAlignment": "Right"
+                }
+              ]
+            },
+            {
+              "type": "Column",
+              "width": 18,
+              "items": [
+                {
+                  "type": "TextBlock",
+                  "text": "4",
+                  "size": "Small",
+                  "horizontalAlignment": "Right",
+                  "color": "Accent"
+                }
+              ]
+            },
+            {
+              "type": "Column",
+              "width": 18,
+              "items": [
+                {
+                  "type": "TextBlock",
+                  "text": "6",
+                  "size": "Small",
+                  "horizontalAlignment": "Right",
+                  "color": "Attention"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "ColumnSet",
+          "columns": [
+            {
+              "type": "Column",
+              "width": 46,
+              "items": [
+                {
+                  "type": "TextBlock",
+                  "text": "👤 (M) Nqmoptsskystxnaruenart",
+                  "size": "Small",
+                  "weight": "Bolder"
+                }
+              ]
+            },
+            {
+              "type": "Column",
+              "width": 18,
+              "items": [
+                {
+                  "type": "TextBlock",
+                  "text": "10",
+                  "size": "Small",
+                  "weight": "Bolder",
+                  "horizontalAlignment": "Right"
+                }
+              ]
+            },
+            {
+              "type": "Column",
+              "width": 18,
+              "items": [
+                {
+                  "type": "TextBlock",
+                  "text": "5",
+                  "size": "Small",
+                  "horizontalAlignment": "Right",
+                  "color": "Accent"
+                }
+              ]
+            },
+            {
+              "type": "Column",
+              "width": 18,
+              "items": [
+                {
+                  "type": "TextBlock",
+                  "text": "5",
+                  "size": "Small",
+                  "horizontalAlignment": "Right",
+                  "color": "Attention"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "ColumnSet",
+          "columns": [
+            {
+              "type": "Column",
+              "width": 46,
+              "items": [
+                {
+                  "type": "TextBlock",
+                  "text": "👤 (L) NqmoptxxxDecha",
+                  "size": "Small",
+                  "weight": "Bolder"
+                }
+              ]
+            },
+            {
+              "type": "Column",
+              "width": 18,
+              "items": [
+                {
+                  "type": "TextBlock",
+                  "text": "9",
+                  "size": "Small",
+                  "weight": "Bolder",
+                  "horizontalAlignment": "Right"
+                }
+              ]
+            },
+            {
+              "type": "Column",
+              "width": 18,
+              "items": [
+                {
+                  "type": "TextBlock",
+                  "text": "1",
+                  "size": "Small",
+                  "horizontalAlignment": "Right",
+                  "color": "Accent"
+                }
+              ]
+            },
+            {
+              "type": "Column",
+              "width": 18,
+              "items": [
+                {
+                  "type": "TextBlock",
+                  "text": "8",
+                  "size": "Small",
+                  "horizontalAlignment": "Right",
+                  "color": "Attention"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "ColumnSet",
+          "columns": [
+            {
+              "type": "Column",
+              "width": 46,
+              "items": [
+                {
+                  "type": "TextBlock",
+                  "text": "👤 (M) Nqmoptsnkxkritsada",
+                  "size": "Small",
+                  "weight": "Bolder"
+                }
+              ]
+            },
+            {
+              "type": "Column",
+              "width": 18,
+              "items": [
+                {
+                  "type": "TextBlock",
+                  "text": "9",
+                  "size": "Small",
+                  "weight": "Bolder",
+                  "horizontalAlignment": "Right"
+                }
+              ]
+            },
+            {
+              "type": "Column",
+              "width": 18,
+              "items": [
+                {
+                  "type": "TextBlock",
+                  "text": "3",
+                  "size": "Small",
+                  "horizontalAlignment": "Right",
+                  "color": "Accent"
+                }
+              ]
+            },
+            {
+              "type": "Column",
+              "width": 18,
+              "items": [
+                {
+                  "type": "TextBlock",
+                  "text": "6",
+                  "size": "Small",
+                  "horizontalAlignment": "Right",
+                  "color": "Attention"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "TextBlock",
+          "text": "Owner ที่เหลือ • ตัวเลข = Diff · C→O · IP→C",
+          "wrap": true,
+          "size": "Small",
+          "isSubtle": true,
+          "separator": true,
+          "spacing": "Small"
+        },
+        {
+          "type": "FactSet",
+          "spacing": "Small",
+          "facts": [
+            {
+              "title": "⛔ Unassigned",
+              "value": "9 · 6 · 3"
+            },
+            {
+              "title": "👤 (L) NqmoptnmacpmxKittisak",
+              "value": "8 · 1 · 7"
+            },
+            {
+              "title": "👤 (L) NqmoptsskystxWarawut",
+              "value": "8 · 1 · 7"
+            },
+            {
+              "title": "👤 (L) Nqmoptnmaxtianchai",
+              "value": "8 · 2 · 6"
+            },
+            {
+              "title": "👤 (M) Nqmoptleinlpxwarut",
+              "value": "8 · 3 · 5"
+            },
+            {
+              "title": "👤 (M) NqmoptksnxNathapong",
+              "value": "7 · 3 · 4"
+            },
+            {
+              "title": "👤 (L) NqmoptsnkxChettha",
+              "value": "6 · 3 · 3"
+            },
+            {
+              "title": "👤 (M) NqmoptxxxAnucha",
+              "value": "6 · 4 · 2"
+            },
+            {
+              "title": "👤 (L) NqmoptkknxPiyawat",
+              "value": "5 · 2 · 3"
+            },
+            {
+              "title": "⛔ N/A",
+              "value": "5 · 3 · 2"
+            }
+          ]
+        },
+        {
+          "type": "ColumnSet",
+          "separator": true,
+          "spacing": "Small",
+          "columns": [
+            {
+              "type": "Column",
+              "width": 46,
+              "items": [
+                {
+                  "type": "TextBlock",
+                  "text": "รวมทั้งหมด",
+                  "size": "Small",
+                  "weight": "Bolder"
+                }
+              ]
+            },
+            {
+              "type": "Column",
+              "width": 18,
+              "items": [
+                {
+                  "type": "TextBlock",
+                  "text": "197",
+                  "size": "Small",
+                  "weight": "Bolder",
+                  "horizontalAlignment": "Right"
+                }
+              ]
+            },
+            {
+              "type": "Column",
+              "width": 18,
+              "items": [
+                {
+                  "type": "TextBlock",
+                  "text": "65",
+                  "size": "Small",
+                  "weight": "Bolder",
+                  "horizontalAlignment": "Right",
+                  "color": "Accent"
+                }
+              ]
+            },
+            {
+              "type": "Column",
+              "width": 18,
+              "items": [
+                {
+                  "type": "TextBlock",
+                  "text": "132",
+                  "size": "Small",
+                  "weight": "Bolder",
+                  "horizontalAlignment": "Right",
+                  "color": "Attention"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "Container",
+      "items": [
+        {
+          "type": "TextBlock",
+          "text": "🎯 ③ Target Team — ปิดวันนี้เทียบ Target รวมของทีม",
+          "wrap": true,
+          "weight": "Bolder",
+          "color": "Accent",
+          "size": "Medium",
+          "separator": true,
+          "spacing": "Medium"
+        },
+        {
+          "type": "Chart.HorizontalBar",
+          "title": "% ต่อ Target team",
+          "xAxisTitle": "% Target",
+          "colorSet": "categorical",
+          "targetWidth": "atLeast:standard",
+          "data": [
+            {
+              "x": "Optimize (M) · 36/40",
+              "y": 90
+            },
+            {
+              "x": "Optimize (L) · 42/18",
+              "y": 233.3
+            }
+          ],
+          "fallback": {
+            "type": "TextBlock",
+            "text": "ดูผลรายทีมด้านล่าง",
+            "size": "Small",
+            "isSubtle": true
+          }
+        },
+        {
+          "type": "ColumnSet",
+          "separator": true,
+          "spacing": "Small",
+          "columns": [
+            {
+              "type": "Column",
+              "width": 34,
+              "items": [
+                {
+                  "type": "TextBlock",
+                  "text": "ทีม",
+                  "size": "Small",
+                  "weight": "Bolder",
+                  "isSubtle": true
+                }
+              ]
+            },
+            {
+              "type": "Column",
+              "width": 24,
+              "items": [
+                {
+                  "type": "TextBlock",
+                  "text": "ปิดวันนี้ / Target",
+                  "size": "Small",
+                  "weight": "Bolder",
+                  "isSubtle": true,
+                  "horizontalAlignment": "Right"
+                }
+              ]
+            },
+            {
+              "type": "Column",
+              "width": 16,
+              "items": [
+                {
+                  "type": "TextBlock",
+                  "text": "%",
+                  "size": "Small",
+                  "weight": "Bolder",
+                  "isSubtle": true,
+                  "horizontalAlignment": "Right"
+                }
+              ]
+            },
+            {
+              "type": "Column",
+              "width": 26,
+              "items": [
+                {
+                  "type": "TextBlock",
+                  "text": "ผ่าน • ค้างอัปเดต",
+                  "size": "Small",
+                  "weight": "Bolder",
+                  "isSubtle": true,
+                  "horizontalAlignment": "Right"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "ColumnSet",
+          "columns": [
+            {
+              "type": "Column",
+              "width": 34,
+              "items": [
+                {
+                  "type": "TextBlock",
+                  "text": "🟢 Optimize (M)",
+                  "size": "Small",
+                  "weight": "Bolder"
+                },
+                {
+                  "type": "TextBlock",
+                  "text": "👥 10 คน • ⏳ ค้าง 186",
+                  "size": "Small",
+                  "isSubtle": true,
+                  "spacing": "None"
+                }
+              ]
+            },
+            {
+              "type": "Column",
+              "width": 24,
+              "items": [
+                {
+                  "type": "TextBlock",
+                  "text": "36 / 40",
+                  "size": "Small",
+                  "weight": "Bolder",
+                  "horizontalAlignment": "Right"
+                }
+              ]
+            },
+            {
+              "type": "Column",
+              "width": 16,
+              "items": [
+                {
+                  "type": "TextBlock",
+                  "text": "90%",
+                  "size": "Small",
+                  "weight": "Bolder",
+                  "color": "Good",
+                  "horizontalAlignment": "Right"
+                }
+              ]
+            },
+            {
+              "type": "Column",
+              "width": 26,
+              "items": [
+                {
+                  "type": "TextBlock",
+                  "text": "✅ 5/10 • 🚨 59",
+                  "size": "Small",
+                  "horizontalAlignment": "Right",
+                  "color": "Attention"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "ColumnSet",
+          "columns": [
+            {
+              "type": "Column",
+              "width": 34,
+              "items": [
+                {
+                  "type": "TextBlock",
+                  "text": "🟢 Optimize (L)",
+                  "size": "Small",
+                  "weight": "Bolder"
+                },
+                {
+                  "type": "TextBlock",
+                  "text": "👥 9 คน • ⏳ ค้าง 178",
+                  "size": "Small",
+                  "isSubtle": true,
+                  "spacing": "None"
+                }
+              ]
+            },
+            {
+              "type": "Column",
+              "width": 24,
+              "items": [
+                {
+                  "type": "TextBlock",
+                  "text": "42 / 18",
+                  "size": "Small",
+                  "weight": "Bolder",
+                  "horizontalAlignment": "Right"
+                }
+              ]
+            },
+            {
+              "type": "Column",
+              "width": 16,
+              "items": [
+                {
+                  "type": "TextBlock",
+                  "text": "233.3%",
+                  "size": "Small",
+                  "weight": "Bolder",
+                  "color": "Good",
+                  "horizontalAlignment": "Right"
+                }
+              ]
+            },
+            {
+              "type": "Column",
+              "width": 26,
+              "items": [
+                {
+                  "type": "TextBlock",
+                  "text": "✅ 9/9 • 🚨 59",
+                  "size": "Small",
+                  "horizontalAlignment": "Right",
+                  "color": "Attention"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "Container",
+      "items": [
+        {
+          "type": "TextBlock",
+          "text": "👥 ④ ราย User ทั้งหมด — แยกตามทีม (19 คน)",
+          "wrap": true,
+          "weight": "Bolder",
+          "color": "Accent",
+          "size": "Medium",
+          "separator": true,
+          "spacing": "Medium"
+        },
+        {
+          "type": "TextBlock",
+          "text": "🟢 ถึงเป้า • 🟡 ใกล้เป้า • 🔴 ต่ำกว่าเป้า • 🚨 = ต้องอัปเดต In Progress → Completed • ตัวเลข = ปิดวันนี้/Target (%) · ⏳ ค้าง · 🚨 ค้างอัปเดต",
+          "wrap": true,
+          "size": "Small",
+          "isSubtle": true,
+          "spacing": "None"
+        },
+        {
+          "type": "TextBlock",
+          "text": "🟢 Optimize (M) — 🎯 Target 40 job/วัน • ปิดวันนี้ 36 (90%) • 👥 10 คน",
+          "wrap": true,
+          "size": "Small",
+          "weight": "Bolder",
+          "separator": true,
+          "spacing": "Small"
+        },
+        {
+          "type": "FactSet",
+          "spacing": "Small",
+          "facts": [
+            {
+              "title": "🚨 Chalerm · RC2-NMA",
+              "value": "6/4 (150%) · ⏳23 · 🚨9"
+            },
+            {
+              "title": "🚨 Grit · RC3-KKN",
+              "value": "2/4 (50%) · ⏳17 · 🚨8"
+            },
+            {
+              "title": "🚨 Ekkarat · RC3-KKN",
+              "value": "4/4 (100%) · ⏳25 · 🚨7"
+            },
+            {
+              "title": "🚨 Somchai · RC2-NMA",
+              "value": "3/4 (75%) · ⏳21 · 🚨7"
+            },
+            {
+              "title": "🚨 Kritsada · RC3-KKN",
+              "value": "6/4 (150%) · ⏳17 · 🚨6"
+            },
+            {
+              "title": "🚨 Sutthisak · RC2-UBN",
+              "value": "3/4 (75%) · ⏳19 · 🚨6"
+            },
+            {
+              "title": "🚨 Warut · RC2-NMA",
+              "value": "3/4 (75%) · ⏳17 · 🚨5"
+            },
+            {
+              "title": "🚨 Naruenart · RC2-UBN",
+              "value": "1/4 (25%) · ⏳17 · 🚨5"
+            },
+            {
+              "title": "🚨 Nathapong · RC3-KKN",
+              "value": "4/4 (100%) · ⏳16 · 🚨4"
+            },
+            {
+              "title": "🚨 Anucha · RC2-NMA",
+              "value": "4/4 (100%) · ⏳14 · 🚨2"
+            }
+          ]
+        },
+        {
+          "type": "TextBlock",
+          "text": "🟢 Optimize (L) — 🎯 Target 18 job/วัน • ปิดวันนี้ 42 (233.3%) • 👥 9 คน",
+          "wrap": true,
+          "size": "Small",
+          "weight": "Bolder",
+          "separator": true,
+          "spacing": "Small"
+        },
+        {
+          "type": "FactSet",
+          "spacing": "Small",
+          "facts": [
+            {
+              "title": "🚨 Foifon · RC2-UBN",
+              "value": "5/2 (250%) · ⏳23 · 🚨9"
+            },
+            {
+              "title": "🚨 Decha · RC2-UBN",
+              "value": "5/2 (250%) · ⏳15 · 🚨8"
+            },
+            {
+              "title": "🚨 Bordin · RC3-UDN",
+              "value": "3/2 (150%) · ⏳34 · 🚨8"
+            },
+            {
+              "title": "🚨 Taweesak · RC2-UBN",
+              "value": "2/2 (100%) · ⏳19 · 🚨8"
+            },
+            {
+              "title": "🚨 Warawut · RC2-NMA",
+              "value": "5/2 (250%) · ⏳18 · 🚨7"
+            },
+            {
+              "title": "🚨 Kittisak · RC2-NMA",
+              "value": "2/2 (100%) · ⏳19 · 🚨7"
+            },
+            {
+              "title": "🚨 Maxtianchai · RC3-UDN",
+              "value": "8/2 (400%) · ⏳20 · 🚨6"
+            },
+            {
+              "title": "🚨 Chettha · RC2-NMA",
+              "value": "6/2 (300%) · ⏳15 · 🚨3"
+            },
+            {
+              "title": "🚨 Piyawat · RC3-UDN",
+              "value": "6/2 (300%) · ⏳15 · 🚨3"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "Container",
+      "id": "zoneDetail",
+      "isVisible": true,
+      "separator": true,
+      "spacing": "Medium",
+      "items": [
+        {
+          "type": "TextBlock",
+          "text": "🗺️ ⑤ ภาพรวมตามโซน — เสร็จ/ทั้งหมด (%) · ⏳ ค้าง · 🎯 ปิดวันนี้ · 👤 ผ่าน · 🚨 ค้างอัปเดต",
+          "wrap": true,
+          "size": "Small",
+          "weight": "Bolder",
+          "color": "Accent"
+        },
+        {
+          "type": "FactSet",
+          "spacing": "Small",
+          "facts": [
+            {
+              "title": "🔴 RC2-NMA",
+              "value": "87/209 (41.6%) · ⏳122 · 🎯21 · 👤5/7 · 🚨33"
+            },
+            {
+              "title": "🔴 RC2-UBN",
+              "value": "99/206 (48.1%) · ⏳107 · 🎯20 · 👤3/5 · 🚨32"
+            },
+            {
+              "title": "🔴 RC3-KKN",
+              "value": "78/189 (41.3%) · ⏳111 · 🎯20 · 👤3/4 · 🚨35"
+            },
+            {
+              "title": "🔴 RC3-UDN",
+              "value": "103/192 (53.6%) · ⏳89 · 🎯20 · 👤3/3 · 🚨32"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "TextBlock",
+      "text": "🔗 ที่มา: Sum_progress (AH/CD/CK) • Target จาก PA_Summary!A28:D46",
+      "wrap": true,
+      "size": "Small",
+      "isSubtle": true,
+      "separator": true,
+      "spacing": "Medium"
+    }
+  ],
+  "actions": [
+    {
+      "type": "Action.ToggleVisibility",
+      "title": "🗺️ ซ่อน/แสดงโซน",
+      "targetElements": [
+        "zoneDetail"
+      ]
+    },
+    {
+      "type": "Action.OpenUrl",
+      "title": "📊 Dashboard",
+      "url": "https://example.sharepoint.com/dashboard"
+    },
+    {
+      "type": "Action.OpenUrl",
+      "title": "📁 ไฟล์ต้นทาง",
+      "url": "https://example.sharepoint.com/source.xlsx"
+    }
+  ]
+}
