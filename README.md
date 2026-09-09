@@ -99,17 +99,81 @@ Teams รับการ์ดได้ราว 28 KB และ Power Automate 
 ทำให้รู้ว่าการ์ดถูกย่อระดับไหน — บรรทัดนี้เห็นได้ตอนกด Run ในตัวแก้ไข Office Scripts (Automate → Code Editor)
 ส่วนใน Power Automate จะไม่แสดง `console.log` ให้ดูผลลัพธ์จริงที่ output ของ Run script แทน
 
-## ตั้งค่า Flow
+## ตั้งค่า Flow — ต้องกรอกอะไรบ้าง (ทีละช่อง)
 
-1. **Recurrence** — เช่น ทุกวัน 08:00 และ 17:00 (Time zone: `SE Asia Standard Time`)
-2. **Run script** (Excel Online (Business)) — เลือกไฟล์ที่มีชีต `Sum_progress` + `PA_Summary`
-   แล้วเลือกสคริปต์ `getDailyProgress` ใส่พารามิเตอร์ตามตารางด้านบน
-3. **Post adaptive card in a chat or channel**
-   - Post as: `Flow bot` • Post in: Channel/Chat ที่ต้องการ
-   - Adaptive Card: `@{body('Run_script')?['result']}`
+### ขั้น 0 · เตรียมครั้งเดียว
 
-> เดิมที่ Flow มีขั้น `Parse JSON` (ไฟล์ `Parse_JSON_Schema`) — **ลบทิ้งได้เลย**
-> สคริปต์คืนการ์ดสำเร็จรูปมาแล้ว จึงไม่มี `ValidationFailed` จาก schema อีก
+1. เปิดไฟล์ Excel **บน SharePoint/OneDrive** (ไม่ใช่ไฟล์ในเครื่อง) → เมนู **Automate → New Script**
+   → วางโค้ดทั้งไฟล์ `getDailyProgress.ts` → ตั้งชื่อสคริปต์ **`getDailyProgress`** → **Save**
+2. สคริปต์ถูกเก็บใน OneDrive ของคนที่สร้าง — ถ้า Flow รันด้วยบัญชีอื่น ให้กด **Share** สคริปต์
+   ให้บัญชีนั้น หรือบันทึกสคริปต์ไว้ใน Document Library เดียวกับไฟล์
+3. เช็กชีตให้ตรงชื่อ: **`Sum_progress`** และ **`PA_Summary`** • master `A28:D46` มีข้อมูลครบ 4 คอลัมน์
+   (User / Team / Group / TargetPerDay) • `B8` = SLA
+4. Connections ที่ต้องมี: **Excel Online (Business)** และ **Microsoft Teams** ด้วยบัญชีที่เข้าถึงไฟล์และทีมได้
+
+### ขั้น 1 · Recurrence
+
+| ช่อง | ค่าที่กรอก |
+| --- | --- |
+| Interval | `1` |
+| Frequency | `Day` |
+| Time zone | `(UTC+07:00) Bangkok, Hanoi, Jakarta` — SE Asia Standard Time |
+| At these hours | `8`, `17` (เช้า/เย็น ในรอบเดียวกัน) |
+| At these minutes | `0` |
+
+### ขั้น 2 · Run script (Excel Online (Business))
+
+| ช่อง | ค่าที่กรอก |
+| --- | --- |
+| Location | ไซต์ SharePoint ที่เก็บไฟล์ (หรือ OneDrive for Business) |
+| Document Library | ไลบรารีของไฟล์ เช่น `Documents` |
+| File | เลือกไฟล์ Excel ที่มีชีต `Sum_progress` + `PA_Summary` |
+| Script | `getDailyProgress` |
+| `shift` | `if(less(int(formatDateTime(convertFromUtc(utcNow(),'SE Asia Standard Time'),'HH')),12),'Morning','Evening')` — รอบเช้าได้ Morning รอบเย็นได้ Evening อัตโนมัติ |
+| `reportDate` | `formatDateTime(convertFromUtc(utcNow(),'SE Asia Standard Time'),'yyyy-MM-dd')` (เว้นว่างได้ = วันนี้ตามเวลาไทย) |
+| `dashboardUrl` | ลิงก์ Dashboard (เว้นว่าง = ไม่แสดงปุ่ม) |
+| `sourceUrl` | ลิงก์ไฟล์ Excel ต้นทาง (เว้นว่าง = ไม่แสดงปุ่ม) |
+
+### ขั้น 3 · Post adaptive card in a chat or channel (Microsoft Teams)
+
+| ช่อง | ค่าที่กรอก |
+| --- | --- |
+| Post as | `Flow bot` |
+| Post in | `Channel` (หรือ `Group chat` ก็ได้) |
+| Team | ทีมปลายทาง |
+| Channel | ช่องปลายทาง |
+| Adaptive Card | `@{body('Run_script')?['result']}` — หรือเลือก dynamic content ชื่อ **result** ของ Run script |
+
+> ชื่อใน expression ต้องตรงกับชื่อ action จริง (เว้นวรรคแทนด้วย `_`) ถ้าเปลี่ยนชื่อ action เป็นอย่างอื่น
+> เช่น `Run script 1` ต้องเขียน `@{body('Run_script_1')?['result']}` — วิธีที่ปลอดภัยกว่าคือเลือกจาก dynamic content
+
+### ต้องลบอะไรออกจาก Flow เดิม
+
+| ขั้นตอนเดิม | ทำอย่างไร |
+| --- | --- |
+| `Parse JSON` (ใช้ไฟล์ `Parse_JSON_Schema`) | **ลบ** — สคริปต์คืนการ์ดสำเร็จรูปแล้ว |
+| `Compose` / ตัวแปรที่ประกอบ card template | **ลบ** |
+| `Apply to each` วน `users` / `zones` | **ลบ** |
+| `Create HTML table` / `Select` | **ลบ** |
+
+เหลือแค่ 3 action เท่านั้น หากมี action อื่นค้างอยู่ Flow จะยังรันได้แต่ช้าและพังง่ายเวลา schema เปลี่ยน
+
+### ทดสอบว่าใช้ได้จริง
+
+1. **Save** → **Test → Manually → Run flow**
+2. เปิด run history ดู output ของ **Run script** — ต้องขึ้นต้นด้วย
+   `{"$schema":"https://adaptivecards.io/schemas/adaptive-card.json","type":"AdaptiveCard"...`
+3. ดูการ์ดใน Teams ว่าครบ ① ถึง ⑤ และตัวเลข 🚨 ค้างอัปเดต ตรงกับที่ตรวจในชีต
+
+| อาการ | สาเหตุ / วิธีแก้ |
+| --- | --- |
+| `ValidationFailed` | ยังมีขั้น `Parse JSON` ค้างอยู่ — ลบทิ้ง |
+| การ์ดไม่แสดง / `Invalid card` | ช่อง Adaptive Card ใส่ทั้ง `body` ของ Run script ต้องใส่เฉพาะ `result` |
+| `RequestEntityTooLarge` | ลด `MAX_TEAMS_PAYLOAD_BYTES` ในสคริปต์ (26500 → 24000) แล้ว Save สคริปต์ใหม่ |
+| `ไม่พบชีต Sum_progress` | ชื่อชีตไม่ตรง หรือเลือกไฟล์ผิด |
+| `ไม่พบรายชื่อใน PA_Summary!A28:D46` | master ว่าง หรือคอลัมน์ User/Team ไม่ครบ |
+| ตัวเลขราย User เป็น 0 หมด | ค่าใน `CD` จับคู่กับ master ไม่ได้ — ดูตาราง ② ถ้ายอดไปกองที่ `N/A`/`Unassigned` แปลว่าชื่อไม่ตรงกัน |
+| Run script ทำงานนานจน timeout | ไฟล์ใหญ่เกิน — ลดจำนวนแถวใน `Sum_progress` หรือแยกไฟล์ตามเดือน |
 
 ## ตรวจสอบก่อนใช้งานจริง
 
